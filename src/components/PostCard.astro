@@ -24,21 +24,18 @@ const formattedDate = date.toLocaleDateString('en-US', {
   <Title class="post-title">
     <a href={`/blog/${slug}/`}>{title}</a>
   </Title>
-  <div class="post-about">
-    <p>{description}</p>
-    <p class="post-meta">
-      <time datetime={date.toISOString()}>{formattedDate}</time>
-      <span>{draft ? `Draft, ${category}` : category}</span>
-    </p>
-  </div>
+  <p class="post-about">{description}</p>
+  <p class="post-meta">
+    <time datetime={date.toISOString()}>{formattedDate}</time>
+    <span>{draft ? `Draft, ${category}` : category}</span>
+  </p>
 </article>
 
 <style>
-  /* The columns match the sections on the home page. */
   .post-row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 1fr) 9rem;
     gap: 0.5rem clamp(2rem, 6vw, 6rem);
     align-items: baseline;
     padding-block: 1.75rem;
@@ -67,32 +64,33 @@ const formattedDate = date.toLocaleDateString('en-US', {
   }
 
   .post-about {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem;
-    gap: 0.5rem 2rem;
-    align-items: baseline;
+    grid-column: 1;
+    max-width: 42rem;
     color: var(--ink-2);
     font-size: 1rem;
     line-height: 1.6;
   }
 
   .post-meta {
+    grid-area: 1 / 2;
     color: var(--ink-3);
     font-size: 0.875rem;
+    line-height: 1.6;
     font-variant-numeric: tabular-nums;
   }
 
-  .post-meta > * {
-    display: block;
+  .post-meta > * { display: block; }
+
+  /* The date and category span both lines of the row, so they never push the description down. */
+  @media (min-width: 701px) {
+    .post-meta { grid-row: 1 / span 2; }
   }
 
-  @media (max-width: 960px) {
-    .post-row,
-    .post-about {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  @media (max-width: 700px) {
+    .post-row { grid-template-columns: minmax(0, 1fr); }
 
     .post-meta {
+      grid-area: auto;
       display: flex;
       gap: 1rem;
     }

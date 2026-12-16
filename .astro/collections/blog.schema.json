@@ -49,14 +49,11 @@
         "coverAlt": {
           "type": "string"
         },
-        "coverFocus": {
-          "type": "string",
-          "enum": [
-            "top",
-            "center",
-            "bottom"
-          ],
-          "default": "center"
+        "banner": {
+          "type": "string"
+        },
+        "bannerAlt": {
+          "type": "string"
         }
       },
       "required": [

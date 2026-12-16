@@ -29,7 +29,6 @@ To check the creatures and the field, run `npm test`. To build the site into
   paths that don't meet, and clears debris that has stopped changing. Clearing
   debris is the one departure from Conway's rule.
 - `src/life/melt.ts` makes the torn gradient between the green field and the page.
-  `scripts/generate-edge.mjs` draws the still version under the header.
 
 Visitors who prefer reduced motion get a still frame of the field.
 

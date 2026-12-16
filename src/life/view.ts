@@ -67,9 +67,6 @@ export class View {
   depth = 1;
   /** How hard the gradient glitches, from 0 to 1. */
   energy = 0;
-  /** False holds the gradient still while the creatures move. */
-  drift = true;
-
   /** `near` is an optional second canvas for a large, out-of-focus creature. */
   constructor(canvas: HTMLCanvasElement, near?: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -179,7 +176,7 @@ export class View {
     if (this.due >= 1) {
       this.due = Math.min(1, this.due - 1);
       this.field.step();
-      if (this.drift) this.melt.tick(this.energy);
+      this.melt.tick(this.energy);
     }
     this.nearDue += dt * NEAR_RATE;
     if (this.nearDue >= 1) {

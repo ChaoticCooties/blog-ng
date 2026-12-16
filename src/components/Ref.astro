@@ -31,20 +31,22 @@ const n = cite(Astro.url.pathname, id)
 
   .ref-card {
     position: absolute; z-index: 20; bottom: 1.9em; left: 50%;
-    transform: translateX(-50%) translateY(4px);
+    transform: translateX(calc(-50% + var(--nudge, 0px)));
     width: max-content; max-width: min(21rem, 78vw);
-    display: grid; gap: 0.15rem;
+    /* Not laid out until it shows, so a card near the edge can't make the page scroll sideways. */
+    display: none; gap: 0.15rem;
     padding: 0.55rem 0.7rem; white-space: normal; line-height: 1.45;
     background: var(--paper, #FAFBF7);
     border: 1px solid var(--rule-strong, #B9C7B2); border-radius: 6px;
     box-shadow: 0 4px 16px rgba(28, 43, 33, 0.16);
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+    pointer-events: none;
   }
   .ref:hover .ref-card,
   .ref:focus-within .ref-card {
-    opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
+    display: grid;
+    animation: ref-in 120ms ease;
   }
+  @keyframes ref-in { from { opacity: 0; } }
   .ref-title { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2, #435347); }
   .ref-meta { font-size: 0.75rem; color: var(--ink-3, #56665A); }
   .ref-model {
@@ -56,6 +58,22 @@ const n = cite(Astro.url.pathname, id)
     border-top: 1px solid var(--rule, #D6DECF);
   }
   @media (hover: none) {
-    .ref-card { display: none; }
+    .ref:is(:hover, :focus-within) .ref-card { display: none; }
   }
-</style>
+</style><script>
+  // Keep each card inside the window.
+  const EDGE = 12;
+  document.querySelectorAll<HTMLElement>('.ref').forEach((ref) => {
+    const card = ref.querySelector<HTMLElement>('.ref-card')!;
+    const place = () => {
+      card.style.removeProperty('--nudge');
+      const { left, right, width } = card.getBoundingClientRect();
+      if (!width) return;
+      const max = document.documentElement.clientWidth - EDGE;
+      const nudge = right > max ? max - right : Math.max(0, EDGE - left);
+      card.style.setProperty('--nudge', `${nudge}px`);
+    };
+    ref.addEventListener('pointerenter', place);
+    ref.addEventListener('focusin', place);
+  });
+</script>

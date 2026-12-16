@@ -19,8 +19,6 @@ const posts = published
   }));
 
 const categories = ['All', ...[...new Set(posts.map((post) => post.category))].sort()];
-const countFor = (cat: string) =>
-  cat === 'All' ? posts.length : posts.filter((p) => p.category === cat).length;
 ---
 
 <BaseLayout
@@ -45,7 +43,7 @@ const countFor = (cat: string) =>
     <div class="filters" role="group" aria-label="Filter posts by topic">
       {categories.map((cat) => (
         <button type="button" class="filter-btn" data-category={cat} aria-pressed={cat === 'All' ? 'true' : 'false'}>
-          <span class="label">{cat}</span> <span class="count">{countFor(cat)}<span class="visually-hidden"> posts</span></span>
+          {cat}
         </button>
       ))}
     </div>
@@ -61,10 +59,7 @@ const countFor = (cat: string) =>
 </BaseLayout>
 
 <style>
-  /*
-    A short stretch of the home page's field. Its last third dissolves into the page.
-    Without JavaScript, the header's torn edge closes it instead.
-  */
+  /* A short stretch of the home page's field, with a clean edge. */
   .hero {
     position: relative;
     background: var(--ground);
@@ -73,25 +68,15 @@ const countFor = (cat: string) =>
 
   .hero .container {
     position: relative;
-    padding-top: clamp(6.5rem, 5rem + 6vw, 10.5rem);
-    /* Narrow screens get more room, so creatures can pass below the text. */
-    padding-bottom: 12rem;
+    padding-top: clamp(6.5rem, 5.5rem + 3vw, 8.5rem);
+    padding-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
     pointer-events: none;
   }
 
-  .hero::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    height: var(--edge);
-    background: var(--torn-edge);
-    image-rendering: pixelated;
+  /* On narrow screens the text fills the width, so leave creatures a lane below it. */
+  @media (max-width: 700px) {
+    .hero .container { padding-bottom: 7.5rem; }
   }
-
-  .hero[data-live] { background: none; }
-  .hero[data-live]::after { content: none; }
 
   #field {
     position: absolute;
@@ -138,26 +123,17 @@ const countFor = (cat: string) =>
     background: none;
     color: var(--ink-2);
     font: 400 1rem/1.5 var(--font-ui);
-    cursor: pointer;
-    transition: color 0.2s var(--ease-out);
-  }
-
-  .label {
     text-decoration: underline transparent 2px;
     text-underline-offset: 0.5em;
-    transition: text-decoration-color 0.2s var(--ease-out);
+    cursor: pointer;
+    transition: color 0.2s var(--ease-out), text-decoration-color 0.2s var(--ease-out);
   }
 
   .filter-btn:hover { color: var(--accent); }
 
-  .filter-btn[aria-pressed='true'] { color: var(--ink); }
-  .filter-btn[aria-pressed='true'] .label { text-decoration-color: var(--accent); }
-
-  .count {
-    margin-left: 0.15rem;
-    color: var(--ink-3);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
+  .filter-btn[aria-pressed='true'] {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
   }
 
   .posts {
@@ -189,22 +165,12 @@ const countFor = (cat: string) =>
   const canvas = document.getElementById('field') as HTMLCanvasElement;
   const view = new View(canvas);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // The creatures move, but the torn edge next to the posts holds still.
-  view.drift = false;
-
   let size = '';
   const fit = () => {
     const next = `${canvas.clientWidth}x${canvas.clientHeight}@${devicePixelRatio}`;
     if (next === size) return;
     size = next;
-    view.depth = Math.min(canvas.clientHeight * 0.38, canvas.clientWidth * 0.3);
-    view.front = canvas.clientHeight - view.depth;
     const text = ['.brand', '.nav-links', '#hero-text'].map((s) => document.querySelector(s)!.getBoundingClientRect());
-    // A narrow band has one clear lane, below the text. Keep creatures out of the edge, so they use it.
-    if (canvas.clientWidth < 700) {
-      const top = canvas.getBoundingClientRect().top + view.front + view.depth * 0.3;
-      text.push(new DOMRect(0, top, canvas.clientWidth, view.depth));
-    }
     view.resize(text);
   };
 
