@@ -28,8 +28,8 @@ Hands-on offensive security work written up with the care of research writing: r
 
 ## Capabilities and Constraints
 
-- Pages: index (post list with category filter), post template, About.
-- Must keep: MDX content and frontmatter schema, diagram components (restyled, not removed), code copy button, KaTeX rendering, Open Graph and Twitter metadata, and existing URLs (`/`, `/about`, `/blog/<slug>`).
+- Pages: index (post list with category filter) and post template. The author introduction is on the home page, at `https://cooties.io/#about`.
+- Must keep: MDX content and frontmatter schema, diagram components (restyled, not removed), code copy button, KaTeX rendering, Open Graph and Twitter metadata, and existing URLs (`/`, `/blog/<slug>`). A Cloudflare rule redirects `/about` to the home page.
 - Four published posts; the index must still work with a handful of posts and scale to dozens.
 
 ## Brand Commitments

@@ -324,7 +324,7 @@ The page container is 76rem plus a 2rem gutter on each side (1.25rem at 640px an
 
 The standing section structure is the **split**: a one-third label column and a two-thirds content column with a `2rem 4rem` gap, collapsing to one column at 800px. The label column holds an italic annotation, or the sticky filter list on the index. When the split collapses on About, the side labels are hidden rather than stacked above the content. Hero titles and ledes are left-aligned.
 
-The About page runs five bands in order: the statement (headline, then a Literata-italic author byline in the left column beside the lede), the proof quote with its attribution and arrow link on a paper band, "The work" on a soft contour band, the focus areas on a paper band, and the forest Connect band. Focus areas are derived from the post categories (`AI safety` and `Cybersecurity`), so each area links to the index filtered to that topic.
+The blog has no About page. The **About** link in the header goes to the home page, at `https://cooties.io/#about`. References to About elsewhere in this file describe the retired page. Its shared styles (the forest band, and the statement and corner contour fields) remain in `src/styles/global.css`.
 
 The index filter keeps its state in the URL (`?topic=`), so filtered views are linkable.
 

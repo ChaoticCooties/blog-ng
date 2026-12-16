@@ -30,13 +30,14 @@ const {
 } = Astro.props;
 
 const siteUrl = Astro.site || 'https://blog.cooties.io';
+// The home page introduces the author, so the blog has no About page of its own.
+const ABOUT_URL = 'https://cooties.io/#about';
 const GITHUB_URL = 'https://github.com/chaoticcooties';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/joechegne';
 const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
 const path = Astro.url.pathname;
 const isResearch = path === '/' || path.startsWith('/blog');
-const isAbout = path.startsWith('/about');
 ---
 
 <!DOCTYPE html>
@@ -86,7 +87,7 @@ const isAbout = path.startsWith('/about');
       </a>
       <div class="nav-links">
         <a href="/" aria-current={isResearch ? 'page' : undefined}>Research</a>
-        <a href="/about" aria-current={isAbout ? 'page' : undefined}>About</a>
+        <a href={ABOUT_URL}>About</a>
       </div>
     </nav>
   </header>
