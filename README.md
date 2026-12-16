@@ -28,7 +28,8 @@ To check the creatures and the field, run `npm test`. To build the site into
   creatures, with their speed and discoverer. `field.ts` sends them across on
   paths that don't meet, and clears debris that has stopped changing. Clearing
   debris is the one departure from Conway's rule.
-- `src/life/melt.ts` makes the torn gradient between the green field and the page.
+- `src/life/melt.ts` makes the band of lit pixels between the field and the page.
+- `src/styles/global.css` holds the palette. Figures use the same variables.
 
 Visitors who prefer reduced motion get a still frame of the field.
 

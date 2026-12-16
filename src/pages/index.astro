@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import PostCard from '../components/PostCard.astro';
+import Statement from '../components/Statement.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const UMBRA = 'https://umbraproject.io';
@@ -36,10 +37,10 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
 
   <div class="page">
     <section class="about" id="about">
-      <h2>I apply an adversarial mindset to probing and attacking systems.</h2>
+      <Statement text="Every system makes assumptions." accent="I go looking for the wrong ones." />
       <div class="prose">
         <p>
-          I'm an offensive security professional and an aspiring AI safety researcher. I write up my projects and experiments: what I learned, what worked, and what didn't.
+          I work in offensive security and AI safety. I write up my projects and experiments: what I learned, what worked, and what didn't.
         </p>
         <p>
           I also work on <a href={UMBRA}>Project Umbra</a>, an AI security experiment that publishes advisories for the vulnerabilities it finds. Its scanner flagged <a href="/blog/project-umbra/">a real backdoor in a WordPress plugin</a>, with no prior knowledge of the campaign behind it.
@@ -60,11 +61,12 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
       <p class="all"><a href="/blog">Read all posts on the blog</a></p>
     </section>
 
-    <section class="about" aria-labelledby="safety-title">
-      <h2 id="safety-title">Next, I want to work on AI safety.</h2>
+    <section class="about safety" id="safety" aria-labelledby="safety-title">
+      <canvas id="safety-field" aria-hidden="true"></canvas>
+      <Statement id="safety-title" text="Humanity is at an inflection point." accent="I want us to make it through." />
       <div class="prose">
         <p>
-          I'm looking to pivot from offensive security into AI safety research. I study how language models behave under adversarial pressure, and where AI safety and AI security meet.
+          I also work on AI safety. I believe that our future isn't guaranteed, and that preserving it takes work. My part is studying how language models behave under adversarial pressure, and where AI safety and AI security meet.
         </p>
         <p>
           For our TARA Program capstone, Raniera Te Moni and I ran 6,360 jailbreak attempts against two models. We looked at <a href="/blog/severity-aware-jailbreak-risk/">how harmful the successful ones were</a>, not only how many succeeded. It was awarded as a spotlight project.
@@ -183,7 +185,23 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     label();
   });
 
+  // A second field swims around the AI safety section.
+  const safety = $('safety');
+  const sea = new View($<HTMLCanvasElement>('safety-field'));
+  let seaSize = '';
+  function fitSea() {
+    const { clientWidth: w, clientHeight: h } = $('safety-field');
+    if (`${w}x${h}@${devicePixelRatio}` === seaSize) return;
+    seaSize = `${w}x${h}@${devicePixelRatio}`;
+    sea.resize([...safety.querySelectorAll('h2, .prose')].map((el) => el.getBoundingClientRect()));
+  }
+
   await document.fonts.ready;
+  new ResizeObserver(fitSea).observe($('safety-field'));
+  if (!still) {
+    new IntersectionObserver(([entry]) => sea.setVisible(entry!.isIntersecting)).observe(safety);
+    $('safety-field').addEventListener('click', (e) => sea.release(e.clientX, e.clientY));
+  }
   // Reduced motion gets a still frame that scrolls like any other header.
   stage.toggleAttribute('data-live', !still);
   fit();
@@ -285,22 +303,47 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
 
   .page > section { padding: clamp(4rem, 2.5rem + 5vw, 7rem) var(--inset) 0; }
 
+  /* The statement runs wide, and the text sits under it on the right. */
   .about {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-    gap: 2rem clamp(2rem, 6vw, 6rem);
-    align-items: start;
+    gap: clamp(2rem, 1.25rem + 3vw, 4rem) clamp(2rem, 6vw, 6rem);
   }
 
-  .about h2 {
-    font-size: clamp(2.375rem, 1.6rem + 3.2vw, 3.875rem);
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+  .about > :global(h2) { grid-column: 1 / -1; }
+
+  .prose {
+    grid-column: 2;
+    max-width: 40rem;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
   }
 
-  .prose { max-width: 40rem; }
   .prose p + p { margin-top: 1.1em; }
-  .about .prose { padding-top: 0.5rem; font-size: 1.125rem; }
+
+  .prose p:first-child {
+    color: var(--ink);
+    font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.375rem);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+
+  .prose a { color: var(--accent); }
+  .prose a:hover { color: var(--ink); }
+
+  .safety { position: relative; padding-bottom: clamp(3rem, 2rem + 4vw, 6rem) !important; }
+  .safety > :global(:not(canvas)) { position: relative; pointer-events: none; }
+  .safety > :global(:not(canvas) a) { pointer-events: auto; }
+
+  #safety-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(transparent, #000 6rem calc(100% - 6rem), transparent);
+    mask-image: linear-gradient(transparent, #000 6rem calc(100% - 6rem), transparent);
+  }
 
   .posts { margin-top: 2rem; list-style: none; border-bottom: 1px solid var(--rule-strong); }
 
@@ -309,5 +352,6 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
 
   @media (max-width: 960px) {
     .about { grid-template-columns: minmax(0, 1fr); }
+    .prose { grid-column: 1; }
   }
 </style>
