@@ -10,7 +10,7 @@
     <!-- Arrow definition -->
     <defs>
       <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-        <polygon points="0 0, 10 3, 0 6" fill="#435347"/>
+        <polygon points="0 0, 10 3, 0 6" fill="var(--ink-2)"/>
       </marker>
     </defs>
 
@@ -19,7 +19,7 @@
     <!-- STEP 1 LABEL -->
     <text x="60" y="80"
           font-family="'Geist', system-ui, sans-serif"
-          font-size="13" font-weight="600" fill="#435347">
+          font-size="13" font-weight="600" fill="var(--ink-2)">
       Step 1
     </text>
 
@@ -27,59 +27,59 @@
     <g id="step1">
       <!-- Tokens -->
       <rect x="60" y="90" width="80" height="38" rx="6"
-            fill="#FAFBF7" stroke="#B9C7B2" stroke-width="2"/>
+            fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="2"/>
       <text x="100" y="114" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#1C2B21">The</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--ink)">The</text>
 
       <rect x="150" y="90" width="80" height="38" rx="6"
-            fill="#FAFBF7" stroke="#B9C7B2" stroke-width="2"/>
+            fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="2"/>
       <text x="190" y="114" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#1C2B21">cat</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--ink)">cat</text>
 
       <rect x="240" y="90" width="80" height="38" rx="6"
-            fill="#FAFBF7" stroke="#B9C7B2" stroke-width="2"/>
+            fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="2"/>
       <text x="280" y="114" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#1C2B21">sat</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--ink)">sat</text>
 
       <!-- Arrow to model -->
       <line x1="320" y1="109" x2="360" y2="109"
-            stroke="#435347" stroke-width="2.2" marker-end="url(#arrow)"/>
+            stroke="var(--ink-2)" stroke-width="2.2" marker-end="url(#arrow)"/>
 
       <!-- Model block -->
       <rect x="360" y="82" width="140" height="54" rx="6"
-            fill="#36704D"/>
+            fill="var(--accent)"/>
       <text x="430" y="114" text-anchor="middle"
             font-family="'Geist', system-ui, sans-serif"
-            font-size="15" font-weight="600" fill="#FAFBF7">
+            font-size="15" font-weight="600" fill="var(--paper)">
         Language Model
       </text>
 
       <!-- Arrow to predicted token -->
       <line x1="500" y1="109" x2="540" y2="109"
-            stroke="#435347" stroke-width="2.2" marker-end="url(#arrow)"/>
+            stroke="var(--ink-2)" stroke-width="2.2" marker-end="url(#arrow)"/>
 
       <!-- Predicted token -->
       <rect x="540" y="90" width="80" height="38" rx="6"
-            fill="#DCE8D9" stroke="#36704D" stroke-width="3"/>
+            fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="3"/>
       <text x="580" y="114" text-anchor="middle"
             font-family="'Geist', system-ui, sans-serif"
-            font-size="14" font-weight="600" fill="#36704D">on</text>
+            font-size="14" font-weight="600" fill="var(--accent)">on</text>
     </g>
 
     <!-- Curved arrow: append prediction to prefix -->
     <path d="M 580 128
             C 580 155, 480 175, 340 175"
-          fill="none" stroke="#B9C7B2" stroke-width="2" marker-end="url(#arrow)"/>
+          fill="none" stroke="var(--rule-strong)" stroke-width="2" marker-end="url(#arrow)"/>
     <text x="445" y="190" text-anchor="middle"
           font-family="'Geist', system-ui, sans-serif"
-          font-size="11" fill="#56665A" font-style="italic">
+          font-size="11" fill="var(--ink-3)" font-style="italic">
       Add predicted token to prefix
     </text>
 
     <!-- STEP 2 LABEL -->
     <text x="60" y="200"
           font-family="'Geist', system-ui, sans-serif"
-          font-size="13" font-weight="600" fill="#435347">
+          font-size="13" font-weight="600" fill="var(--ink-2)">
       Step 2
     </text>
 
@@ -87,41 +87,41 @@
     <g id="step2">
       <!-- Tokens including new one -->
       <rect x="60" y="210" width="80" height="38" rx="6"
-            fill="#FAFBF7" stroke="#B9C7B2" stroke-width="2"/>
+            fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="2"/>
       <text x="100" y="234" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#1C2B21">The</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--ink)">The</text>
 
       <rect x="150" y="210" width="80" height="38" rx="6"
-            fill="#FAFBF7" stroke="#B9C7B2" stroke-width="2"/>
+            fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="2"/>
       <text x="190" y="234" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#1C2B21">cat</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--ink)">cat</text>
 
       <rect x="240" y="210" width="80" height="38" rx="6"
-            fill="#FAFBF7" stroke="#B9C7B2" stroke-width="2"/>
+            fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="2"/>
       <text x="280" y="234" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#1C2B21">sat</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--ink)">sat</text>
 
       <rect x="330" y="210" width="80" height="38" rx="6"
-            fill="#DCE8D9" stroke="#36704D" stroke-width="2"/>
+            fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="2"/>
       <text x="370" y="234" text-anchor="middle"
-            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="#36704D">on</text>
+            font-family="'Geist', system-ui, sans-serif" font-size="14" fill="var(--accent)">on</text>
 
       <!-- Arrow to model -->
       <line x1="410" y1="229" x2="450" y2="229"
-            stroke="#435347" stroke-width="2.2" marker-end="url(#arrow)"/>
+            stroke="var(--ink-2)" stroke-width="2.2" marker-end="url(#arrow)"/>
 
       <!-- Model block (same model, next step) -->
       <rect x="450" y="202" width="140" height="54" rx="6"
-            fill="#36704D" opacity="0.9"/>
+            fill="var(--accent)" opacity="0.9"/>
       <text x="520" y="234" text-anchor="middle"
             font-family="'Geist', system-ui, sans-serif"
-            font-size="15" font-weight="600" fill="#FAFBF7">
+            font-size="15" font-weight="600" fill="var(--paper)">
         Language Model
       </text>
 
       <!-- (Optional) faint arrow hinting next token would follow -->
       <line x1="590" y1="229" x2="625" y2="229"
-            stroke="#B9C7B2" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+            stroke="var(--rule-strong)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
     </g>
   </svg>
 </div>

@@ -1,6 +1,6 @@
 /*
   Tokens for cooties.io: the home page and the blog.
-  A forest-green ground tears into a lichen page with a fine paper grain.
+  One dark green, close to black, on every page. Color comes from the creatures and figures.
   Posts stay clean for reading. Fonts are self-hosted.
 */
 
@@ -52,28 +52,27 @@
 }
 
 :root {
-  --bg: #F1F4EC;
-  --paper: #FAFBF7;
-  --panel: #E7ECE1;
-  --rule: #D6DECF;
-  --rule-strong: #B9C7B2;
-  --ink: #1C2B21;
-  --ink-2: #435347;
-  --ink-3: #56665A;
-  --accent: #36704D;
-  --accent-deep: #1D3526;
-  --ground: #1D3526; /* Also GROUND in src/life/view.ts. */
-  --accent-wash: #DCE8D9;
-  --contour: #8FAE8C;
-  --code-bg: #E9EEE4;
+  color-scheme: dark;
 
-  --danger: #A4452F;
+  --bg: #0E1712; /* Also GROUND in src/life/view.ts. */
+  --paper: #15211A;
+  --panel: #1A2920;
+  --rule: #24352B;
+  --rule-strong: #374D40;
+  --ink: #E2EAE1;
+  --ink-2: #B4C4B6;
+  --ink-3: #8DA293;
+  --accent: #7DBB93;
+  --accent-wash: #1F3A2B;
+  --code-bg: #1A2920;
+  --danger: #E0806A;
 
-  /* Text on the ground */
-  --on-deep-strong: #FFFFFF;
-  --on-deep: #F1F4EC;
-  --on-deep-2: #C3D5C8;
-  --on-deep-3: #98B4A0;
+  /* Diagrams: quieter marks than the text and accent colors. */
+  --mark: #82978A;
+  --mark-faint: #73897C;
+  --accent-soft: #35604A;
+  --danger-soft: #C97560;
+  --clay: #B98A7A;
 
   --font-display: 'Literata', 'Iowan Old Style', Georgia, serif;
   --font-text: 'Geist', system-ui, sans-serif;
@@ -89,8 +88,6 @@
   --splash: max(100svh, 26rem);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .17 0 0 0 0 .13 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media (max-width: 640px) {
@@ -109,15 +106,12 @@
 
 html {
   scroll-behavior: smooth;
-  scrollbar-color: #8FAE8C var(--bg);
+  scrollbar-color: var(--rule-strong) var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
-/* The scrollbar stays dark until the page shows through the splash. */
-html:has(.splash:not([data-through])) { scrollbar-color: #36704D var(--ground); }
-
 body {
-  background: var(--grain), var(--bg);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 1.0625rem;
@@ -144,8 +138,8 @@ body {
   top: -3rem;
   z-index: 10;
   padding: 0.5rem 1rem;
-  background: var(--accent-deep);
-  color: var(--on-deep);
+  background: var(--accent);
+  color: var(--bg);
   border-radius: 6px;
   font-family: var(--font-ui);
   font-size: 0.9375rem;
@@ -266,10 +260,10 @@ code {
 pre {
   position: relative;
   background:
-    linear-gradient(90deg, var(--paper) 30%, rgb(250 251 247 / 0)) left center / 2rem 100% no-repeat local,
-    linear-gradient(270deg, var(--paper) 30%, rgb(250 251 247 / 0)) right center / 2rem 100% no-repeat local,
-    linear-gradient(90deg, rgb(28 43 33 / 0.14), rgb(28 43 33 / 0)) left center / 0.75rem 100% no-repeat scroll,
-    linear-gradient(270deg, rgb(28 43 33 / 0.14), rgb(28 43 33 / 0)) right center / 0.75rem 100% no-repeat scroll,
+    linear-gradient(90deg, var(--paper) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(270deg, var(--paper) 30%, transparent) right center / 2rem 100% no-repeat local,
+    linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent) left center / 0.75rem 100% no-repeat scroll,
+    linear-gradient(270deg, rgb(0 0 0 / 0.45), transparent) right center / 0.75rem 100% no-repeat scroll,
     var(--paper) !important;
   border: 1px solid var(--rule);
   border-radius: 10px;

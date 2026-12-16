@@ -19,13 +19,6 @@ const crab = CREATURES.find((c) => c.id === 'crab')!;
 </BaseLayout>
 
 <style>
-  /* A cold creature on the same field as the home page. */
-  .not-found {
-    position: relative;
-    background: var(--ground);
-    color: var(--on-deep-strong);
-  }
-
   .container {
     display: flex;
     flex-direction: column;
@@ -35,9 +28,6 @@ const crab = CREATURES.find((c) => c.id === 'crab')!;
     padding-block: 8rem clamp(1.75rem, 5vh, 3.25rem);
   }
 
-  .container > :global(svg) { align-self: center; max-width: 100%; height: auto; color: #5F9270; }
-  h1 { color: inherit; }
-  p { margin-top: 0.5rem; color: var(--on-deep-2); }
-  a { color: inherit; }
-  a:hover { color: var(--on-deep-strong); }
+  .container > :global(svg) { align-self: center; max-width: 100%; height: auto; color: var(--mark-faint); }
+  p { margin-top: 0.5rem; color: var(--ink-2); }
 </style>

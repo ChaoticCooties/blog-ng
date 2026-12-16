@@ -7,14 +7,14 @@ const NEAR_RATE = 5;
 const NEAR_SCALE = 3.4; // Cell size of the blurred foreground, relative to the field.
 const NEAR_POOL = CREATURES.filter((c) => ['turtle', 'goose', 'crab', 'swan', 'spider'].includes(c.id));
 
-/** The field's background. `--ground` in global.css has to match it. */
-export const GROUND = '#1D3526';
+/** The field's background. `--bg` in global.css has to match it. */
+export const GROUND = '#0E1712';
 /** Blog-palette colors from a newborn cell down to a cold one, by heat. */
 const STOPS: readonly number[] = [1, 0.62, 0.4, 0.24, 0.13];
 const RAMPS: Record<Tone, readonly string[]> = {
-  lichen: ['#FFFFFF', '#DCE8D9', '#8FAE8C', '#36704D', '#1D3526'],
-  sage: ['#FAFBF7', '#A3C2A1', '#5F9270', '#2F6144', '#1D3526'],
-  fern: ['#E4EDE6', '#5FA57C', '#36704D', '#28543A', '#1D3526'],
+  lichen: ['#E2EAE1', '#C3D5C8', '#8FAE8C', '#36704D', '#14231A'],
+  sage: ['#DCE8D9', '#A3C2A1', '#5F9270', '#2F6144', '#14231A'],
+  fern: ['#C3D5C8', '#5FA57C', '#36704D', '#28543A', '#14231A'],
 };
 /** Below this heat, a dead cell is drawn as a character. */
 const EMBER = 0.13;
@@ -24,16 +24,14 @@ const GRAIN = [0, -0.06, 0.05, -0.13];
 
 /** Colors of the glitched gradient, from the level where each one starts. Past the last, the page shows. */
 export const MELT: readonly (readonly [level: number, color: number])[] = (
-  [[0.32, '#22432F'], [0.44, '#28543A'], [0.5, '#36704D'], [0.56, '#5FA57C'], [0.61, '#A3C2A1'], [0.66, '#DCE8D9']] as const
+  [[0.32, '#14231A'], [0.42, '#1D3B29'], [0.49, '#28543A'], [0.55, '#5FA57C'], [0.58, '#36704D'], [0.62, '#1D3B29'], [0.67, '#14231A']] as const
 ).map(([level, hex]) => [level, abgr(hex)] as const);
 export const PAGE = 0.71;
-/** From this level, the gaps between cells show the page instead of the ground. */
+/** From this level, the gaps between cells show the page's text. */
 const LIGHT = 0.5;
 const VOID = abgr(GROUND);
-/** A creature that swims onto the page turns to ink. */
-const PALE = abgr('#DCE8D9');
-const MIST = abgr('#A3C2A1');
-const INK = [abgr('#5F9270'), abgr('#36704D'), abgr('#28543A'), abgr('#1C2B21')];
+/** A creature's colors over the gradient, from cold to newborn. */
+const BODY = ['#36704D', '#5FA57C', '#A3C2A1', '#DCE8D9'].map(abgr);
 
 export class View {
   private readonly canvas: HTMLCanvasElement;
@@ -324,8 +322,7 @@ export class View {
 /** A cell in the gradient. Creatures keep their shape over it, then break up with it. */
 function meltColor(v: number, h: number, x: number, y: number, depth: number): number {
   if (h >= EMBER && threshold(x, y) > (depth - 0.45) / 0.4) {
-    if (v >= LIGHT) return INK[Math.min(INK.length - 1, (h * 5) | 0)]!;
-    return h > 0.5 ? PALE : MIST;
+    return BODY[Math.min(BODY.length - 1, (h * 5) | 0)]!;
   }
   if (v >= PAGE) return 0;
   let color = MELT[0]![1];

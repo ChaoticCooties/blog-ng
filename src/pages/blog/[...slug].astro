@@ -168,7 +168,7 @@ const published = entry.data.date.toLocaleDateString('en-US', {
     display: grid;
     grid-template-columns: subgrid;
     position: relative;
-    padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+    padding-top: clamp(1.5rem, 0.75rem + 2.5vw, 3.5rem);
   }
 
   .article-header > * {
@@ -214,12 +214,9 @@ const published = entry.data.date.toLocaleDateString('en-US', {
     color: var(--ink-3);
   }
 
-  /* A banner is dark line work on white. Multiplying drops the white, so the drawing
-     sits on the paper with no box around it. */
   .article-header > .article-banner {
     grid-column: wide;
     margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    mix-blend-mode: multiply;
   }
 
   .article-banner :global(img) {
@@ -504,6 +501,8 @@ const published = entry.data.date.toLocaleDateString('en-US', {
     height: auto;
     aspect-ratio: 16 / 7;
     object-fit: cover;
+    /* Drops a black background into the page. */
+    mix-blend-mode: lighten;
   }
 
   .article-body :global(img) {

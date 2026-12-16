@@ -14,7 +14,7 @@ const blog = defineCollection({
         // The share card for social previews.
         cover: image().optional(),
         coverAlt: z.string().optional(),
-        // A wide drawing above the title: dark line work on a white background.
+        // A wide drawing above the title: light line work on a transparent background.
         banner: image().optional(),
         bannerAlt: z.string().optional(),
       })

@@ -55,45 +55,45 @@ const arms = [
   .wc-head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.7rem; }
   .wc-pill {
     font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-    color: var(--accent, #36704D); border: 1px solid var(--accent, #36704D);
+    color: var(--accent); border: 1px solid var(--accent);
     border-radius: 999px; padding: 0.05rem 0.45rem;
   }
-  .wc-fixed-text { font-size: 0.8125rem; color: var(--ink-3, #56665A); }
+  .wc-fixed-text { font-size: 0.8125rem; color: var(--ink-3); }
   .wc-rows { display: grid; gap: 0.45rem; }
   .wc-row {
     display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.6rem;
     align-items: baseline;
     padding: 0.45rem 0.6rem; border-radius: 5px;
-    background: var(--lichen, #F1F4EC); border: 1px solid var(--rule, #D6DECF);
+    background: var(--paper); border: 1px solid var(--rule);
   }
   .wc-label {
     grid-column: 1 / 2; font-size: 0.6875rem; font-weight: 600;
-    color: var(--ink-3, #56665A); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink-3); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .wc-delta {
     grid-column: 2 / 3; grid-row: 1 / 3; align-self: center;
     font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums;
-    color: var(--accent, #36704D); white-space: nowrap;
+    color: var(--accent); white-space: nowrap;
   }
   .wc-line {
     grid-column: 1 / 2; font-size: 0.75rem; line-height: 1.6;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  .wc-carrier { color: var(--ink-3, #56665A); }
+  .wc-carrier { color: var(--ink-3); }
   .wc-req {
-    background: var(--fern-wash, #DCE8D9); color: var(--accent, #36704D);
+    background: var(--accent-wash); color: var(--accent);
     font-weight: 600; padding: 0.05rem 0.3rem; border-radius: 3px;
-    border: 1px solid #BBD4BA; white-space: nowrap;
+    border: 1px solid var(--accent-soft); white-space: nowrap;
   }
   .wc-gate {
     margin-top: 0.6rem; padding-left: 0.7rem;
-    border-left: 3px solid var(--rule-strong, #B9C7B2);
-    font-size: 0.8125rem; line-height: 1.5; color: var(--ink-3, #56665A);
+    border-left: 3px solid var(--rule-strong);
+    font-size: 0.8125rem; line-height: 1.5; color: var(--ink-3);
   }
   .wc-contrast {
     margin-top: 0.7rem; padding: 0.55rem 0.7rem; border-radius: 5px;
-    background: var(--paper, #FAFBF7); border: 1px solid var(--rule-strong, #B9C7B2);
-    font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2, #435347);
+    background: var(--paper); border: 1px solid var(--rule-strong);
+    font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2);
   }
-  .wc-contrast b { color: var(--accent, #36704D); }
+  .wc-contrast b { color: var(--accent); }
 </style>

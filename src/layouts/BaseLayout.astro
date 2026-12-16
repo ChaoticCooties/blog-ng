@@ -3,8 +3,8 @@
   Design direction contract (Impeccable). Source-only; not shipped.
   See DESIGN.md for the recorded system.
   THESIS: The research-lab journal (Transformer Circuits, OpenAI interpretability, Goodfire structure), set in the same world as the home page.
-  OWN-WORLD: A forest-green ground #1D3526 and a lichen page #F1F4EC. On the home page the green tears into the page through square pixels; everywhere else the edge is clean. fern accent #36704D; Literata titles, Geist text; the robot drawn in the same cells. Game of Life creatures live on the home page, the blog index, and the 404 page only.
-  STORY: A reader arrives from the home page or a link, recognizes the green header, and reads on a clean page with a contents rail and wide figures.
+  OWN-WORLD: One dark green, close to black (#0E1712), on every page, with soft lichen text and a fern accent. On the home page the creatures' field dissolves into the page through lit green pixels. Literata titles, Geist text; the robot drawn in the same cells. Game of Life creatures live on the home page, the blog index, and the 404 page only.
+  STORY: A reader arrives from the home page or a link, recognizes the robot and the creatures, and reads on a clean page with a contents rail and wide figures.
 */
 import '../styles/global.css';
 import CodeCopyButton from '../components/CodeCopyButton.astro';
@@ -19,7 +19,7 @@ interface Props {
   imageAlt?: string;
   math?: boolean;
   noindex?: boolean;
-  /** The page opens with its own dark band, so the header sits on top of it. */
+  /** The page opens with a field of creatures, so the header sits on top of it. */
   hero?: boolean;
   /** The id that the skip link goes to. */
   skipTo?: string;
@@ -54,7 +54,7 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex, nofollow">}
-  <meta name="theme-color" content="#1D3526">
+  <meta name="theme-color" content="#0E1712">
   <title>{title}</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate" type="application/rss+xml" title="Cooties@Blog" href="/rss.xml">
@@ -94,16 +94,6 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
       </a>
       <ul class="nav-links">
         <li><a href="/blog" aria-current={blogCurrent}>Blog</a></li>
-        <li>
-          <a href={GITHUB_URL} rel="me" aria-label="GitHub">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.6 18 4.9 18 4.9c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
-          </a>
-        </li>
-        <li>
-          <a href={LINKEDIN_URL} rel="me" aria-label="LinkedIn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-          </a>
-        </li>
       </ul>
     </nav>
   </header>
@@ -115,6 +105,18 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="meta">&copy; {new Date().getFullYear()} Chegne Eu Joe</p>
+      <ul class="social" aria-label="Elsewhere">
+        <li>
+          <a href={GITHUB_URL} rel="me" aria-label="GitHub">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.6 18 4.9 18 4.9c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href={LINKEDIN_URL} rel="me" aria-label="LinkedIn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+          </a>
+        </li>
+      </ul>
     </div>
   </footer>
 
@@ -125,15 +127,12 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
 <style>
   .site-header {
     position: relative;
-    background: var(--ground);
-    color: var(--on-deep);
   }
 
   .site-header--over {
     position: absolute;
     z-index: 2;
     inset: 0 0 auto;
-    background: none;
     pointer-events: none;
   }
 
@@ -153,7 +152,7 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
     align-items: center;
     gap: 0.75rem;
     min-height: 44px;
-    color: var(--on-deep);
+    color: inherit;
     text-decoration: none;
   }
 
@@ -177,18 +176,19 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
     min-width: 44px;
     min-height: 44px;
     padding-inline: 0.75rem;
-    color: var(--on-deep);
+    color: inherit;
     text-decoration-color: transparent;
   }
 
   .brand:hover,
-  .nav-links a:hover {
-    color: var(--on-deep-strong);
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-links a:hover { text-decoration-color: currentColor; }
+
+  .nav-links a[aria-current='page'] {
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 0.5em;
   }
-
-  .nav-links a:hover { text-decoration-color: var(--on-deep-3); }
-
-  .site-header a:focus-visible { outline-color: var(--on-deep-strong); }
 
   main {
     min-height: calc(100vh - 12rem);
@@ -198,12 +198,35 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
     margin-top: clamp(4rem, 2.5rem + 5vw, 7rem);
   }
 
-  .footer-inner { padding-block: 0 2rem; }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1.5rem;
+  }
 
   .footer-inner::before {
     content: '';
-    display: block;
-    margin-bottom: 1.5rem;
-    border-top: 1px solid var(--rule-strong);
+    flex-basis: 100%;
+    margin-bottom: 0.5rem;
+    border-top: 1px solid var(--rule);
   }
+
+  .social {
+    display: flex;
+    margin-right: -0.75rem;
+    list-style: none;
+  }
+
+  .social a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink-3);
+  }
+
+  .social a:hover { color: var(--accent); }
 </style>
