@@ -6,9 +6,11 @@ interface Props {
   slug: string;
   category?: string;
   draft?: boolean;
+  /** The title's heading level. */
+  level?: 'h2' | 'h3';
 }
 
-const { title, date, description, slug, category = 'Research', draft = false } = Astro.props;
+const { title, date, description, slug, category = 'Research', draft = false, level: Title = 'h2' } = Astro.props;
 
 const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -19,9 +21,9 @@ const formattedDate = date.toLocaleDateString('en-US', {
 ---
 
 <article class="post-row">
-  <h2 class="post-title">
-    <a href={`/blog/${slug}`}>{title}</a>
-  </h2>
+  <Title class="post-title">
+    <a href={`/blog/${slug}/`}>{title}</a>
+  </Title>
   <div class="post-about">
     <p>{description}</p>
     <p class="post-meta">
@@ -32,7 +34,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
 </article>
 
 <style>
-  /* The same row, columns, and type as the writing list on the home page. */
+  /* The columns match the sections on the home page. */
   .post-row {
     position: relative;
     display: grid;

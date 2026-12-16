@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-Cooties@Blog is the personal research blog of Chegne Eu Joe, published at `blog.cooties.io`. It publishes long-form writing on AI security, LLM pentesting, supply-chain vulnerability research, and opinion on AI and the security labor market. Success means a reader finishes a post, understands the argument, and comes away trusting the author's judgment.
+`cooties.io` is the personal site of Chegne Eu Joe: a home page that introduces the author, and Cooties@Blog, the research blog at `cooties.io/blog`. It publishes long-form writing on AI security, LLM pentesting, supply-chain vulnerability research, and opinion on AI and the security labor market. Success means a reader finishes a post, understands the argument, and comes away trusting the author's judgment.
 
 ## Positioning
 
@@ -28,14 +28,14 @@ Hands-on offensive security work written up with the care of research writing: r
 
 ## Capabilities and Constraints
 
-- Pages: index (post list with category filter) and post template. The author introduction is on the home page, at `https://cooties.io/#about`.
-- Must keep: MDX content and frontmatter schema, diagram components (restyled, not removed), code copy button, KaTeX rendering, Open Graph and Twitter metadata, and existing URLs (`/`, `/blog/<slug>`). A Cloudflare rule redirects `/about` to the home page.
+- Pages: home (`/`: splash, introduction, selected writing, AI safety), blog index (`/blog/`: post list with category filter), post template, and 404.
+- Must keep: MDX content and frontmatter schema, diagram components (restyled, not removed), code copy button, KaTeX rendering, Open Graph and Twitter metadata, and existing URLs (`/`, `/blog/<slug>/`, `/rss.xml`). Cloudflare rules redirect `/about` to `/#about`, and `blog.cooties.io` to this site.
 - Four published posts; the index must still work with a handful of posts and scale to dozens.
 
 ## Brand Commitments
 
 - Name: **Cooties@Blog**, with the short form "Cooties" in navigation. The author's name appears as the byline.
-- Existing assets: the robot mascot mark (inline SVG in `BaseLayout.astro`, also `public/favicon.svg` and `public/favicon2.svg`), `public/og-image.png`, and `public/project-umbra-logo.png`.
+- Existing assets: the robot mascot, drawn in square cells (`src/components/Robot.astro`, also `public/favicon.svg` and `public/favicon2.svg`), the share images `public/og-image.png` (home) and `public/og-blog.png` (blog), and `public/project-umbra-logo.png`.
 - The user named research-lab publications as references: Goodfire research, Anthropic research, and Transformer Circuits.
 - **Standing preference (2026-09-26):** the site follows the research-lab journal convention, played straight at those publications' craft level. A themed concept (lab notebook with graph-paper margins) was built and rejected: no grid paper, no margin-column layouts, no costume concepts.
 

@@ -1,249 +1,317 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEntry } from 'astro:content';
 import PostCard from '../components/PostCard.astro';
-import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
 
-// Drafts are listed only in local development, never in production builds.
-const published = await getCollection('blog', ({ data }) => data.draft !== true || import.meta.env.DEV);
+const UMBRA = 'https://umbraproject.io';
+const GITHUB = 'https://github.com/chaoticcooties';
+const LINKEDIN = 'https://www.linkedin.com/in/joechegne';
 
-// Newest first
-const posts = published
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .map((post) => ({
-    title: post.data.title,
-    date: post.data.date,
-    description: post.data.description,
-    slug: post.slug,
-    category: post.data.category,
-    draft: post.data.draft === true,
-  }));
-
-const categories = ['All', ...[...new Set(posts.map((post) => post.category))].sort()];
-const countFor = (cat: string) =>
-  cat === 'All' ? posts.length : posts.filter((p) => p.category === cat).length;
+// The posts to feature, in order.
+const SELECTED = ['severity-aware-jailbreak-risk', 'anatomy', 'project-umbra'] as const;
+const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
 ---
 
 <BaseLayout
-  title="Cooties@Blog | AI and security research"
-  description="Technical write-ups on AI security, LLM pentesting, and supply-chain vulnerability research."
+  title="Cooties | Chegne Eu Joe"
+  description="Chegne Eu Joe researches how things break: offensive security, language models, and AI safety."
+  imageAlt="Chegne Eu Joe. I research how things break. Green pixel creatures drift across a dark green field."
+  skipTo="about"
   hero
 >
-  <section class="hero" id="hero">
-    <canvas id="field" aria-hidden="true"></canvas>
-    <div class="container">
-      <div id="hero-text">
-        <h1>Research</h1>
-        <p class="lede">
-          Technical projects and experiments that test how emerging technologies work in practice, with a focus on AI security.
-        </p>
+  <div class="stage" id="splash">
+    <div class="splash">
+      <div class="far" id="far">
+        <canvas id="field" role="img" aria-label="Pixel creatures drifting across a dark green field, drawn by a running Game of Life."></canvas>
+        <p class="tag" id="tag" aria-hidden="true"><span><b></b><small></small></span></p>
+      </div>
+      <canvas id="near" aria-hidden="true"></canvas>
+
+      <div class="intro" id="intro">
+        <h1>Chegne Eu Joe</h1>
+        <p>I research how things break.</p>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="container listing" aria-label="Posts">
-    <div class="filters" role="group" aria-label="Filter posts by topic">
-      {categories.map((cat) => (
-        <button type="button" class="filter-btn" data-category={cat} aria-pressed={cat === 'All' ? 'true' : 'false'}>
-          <span class="label">{cat}</span> <span class="count">{countFor(cat)}<span class="visually-hidden"> posts</span></span>
-        </button>
-      ))}
-    </div>
+  <div class="page">
+    <section class="about" id="about">
+      <h2>I apply an adversarial mindset to probing and attacking systems.</h2>
+      <div class="prose">
+        <p>
+          I'm an offensive security professional and an aspiring AI safety researcher. I write up my projects and experiments: what I learned, what worked, and what didn't.
+        </p>
+        <p>
+          I also work on <a href={UMBRA}>Project Umbra</a>, an AI security experiment that publishes advisories for the vulnerabilities it finds. Its scanner flagged <a href="/blog/project-umbra/">a real backdoor in a WordPress plugin</a>, with no prior knowledge of the campaign behind it.
+        </p>
+        <p>
+          Understanding a concept deeply matters as much to me as testing it in a real system. I study the ideas behind a technology, then examine how it behaves when it's built, stressed, or applied in context.
+        </p>
+      </div>
+    </section>
 
-    <div class="posts">
-      {posts.map((post) => (
-        <div class="post-slot" data-category={post.category}>
-          <PostCard {...post} />
-        </div>
-      ))}
-    </div>
-  </section>
+    <section class="writing" aria-labelledby="writing-title">
+      <h2 id="writing-title">Selected writing</h2>
+      <ol class="posts">
+        {posts.map(({ slug, data }) => (
+          <li><PostCard {...data} slug={slug} level="h3" /></li>
+        ))}
+      </ol>
+      <p class="all"><a href="/blog">Read all posts on the blog</a></p>
+    </section>
+
+    <section class="about" aria-labelledby="safety-title">
+      <h2 id="safety-title">Next, I want to work on AI safety.</h2>
+      <div class="prose">
+        <p>
+          I'm looking to pivot from offensive security into AI safety research. I study how language models behave under adversarial pressure, and where AI safety and AI security meet.
+        </p>
+        <p>
+          For our TARA Program capstone, Raniera Te Moni and I ran 6,360 jailbreak attempts against two models. We looked at <a href="/blog/severity-aware-jailbreak-risk/">how harmful the successful ones were</a>, not only how many succeeded. It was awarded as a spotlight project.
+        </p>
+        <p>
+          I also test <a href="/blog/anatomy/">which tactics get past a model's refusals</a>, and how one refusal shapes the rest of a conversation.
+        </p>
+        <p>
+          To discuss AI safety, these projects, or a possible collaboration, reach out on <a href={GITHUB} rel="me">GitHub</a> or <a href={LINKEDIN} rel="me">LinkedIn</a>.
+        </p>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
-<style>
-  /*
-    A short stretch of the home page's field. Its last third dissolves into the page.
-    Without JavaScript, the header's torn edge closes it instead.
-  */
-  .hero {
-    position: relative;
-    background: var(--ground);
-    color: var(--on-deep-strong);
-  }
-
-  .hero .container {
-    position: relative;
-    padding-top: clamp(6.5rem, 5rem + 6vw, 10.5rem);
-    /* Narrow screens get more room, so creatures can pass below the text. */
-    padding-bottom: 12rem;
-    pointer-events: none;
-  }
-
-  .hero::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    height: var(--edge);
-    background: var(--torn-edge);
-    image-rendering: pixelated;
-  }
-
-  .hero[data-live] { background: none; }
-  .hero[data-live]::after { content: none; }
-
-  #field {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .hero[data-live] #field { opacity: 1; }
-
-  #hero-text {
-    width: fit-content;
-    text-shadow: 0 1px 10px var(--ground), 0 0 3px var(--ground);
-  }
-
-  .hero h1 { color: inherit; }
-
-  .lede {
-    max-width: 36ch;
-    margin-top: 1rem;
-    color: var(--on-deep-2);
-    font-size: clamp(1.125rem, 1.05rem + 0.45vw, 1.375rem);
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-  }
-
-  .listing { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.75rem;
-    margin-bottom: 1rem;
-  }
-
-  /* Filters look and behave like the links in the header. */
-  .filter-btn {
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink-2);
-    font: 400 1rem/1.5 var(--font-ui);
-    cursor: pointer;
-    transition: color 0.2s var(--ease-out);
-  }
-
-  .label {
-    text-decoration: underline transparent 2px;
-    text-underline-offset: 0.5em;
-    transition: text-decoration-color 0.2s var(--ease-out);
-  }
-
-  .filter-btn:hover { color: var(--accent); }
-
-  .filter-btn[aria-pressed='true'] { color: var(--ink); }
-  .filter-btn[aria-pressed='true'] .label { text-decoration-color: var(--accent); }
-
-  .count {
-    margin-left: 0.15rem;
-    color: var(--ink-3);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .posts {
-    border-bottom: 1px solid var(--rule-strong);
-  }
-
-  .post-slot[hidden] {
-    display: none;
-  }
-
-  .post-slot.revealed {
-    animation: slot-in 0.4s var(--ease-out) both;
-  }
-
-  @keyframes slot-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: none; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .post-slot.revealed { animation: none; }
-  }
-</style>
-
 <script>
-  import { View } from '../life/view.ts';
+  import { GROUND, View } from '../life/view.ts';
 
-  const hero = document.getElementById('hero') as HTMLElement;
-  const canvas = document.getElementById('field') as HTMLCanvasElement;
-  const view = new View(canvas);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const canvas = $<HTMLCanvasElement>('field');
+  const tag = $('tag');
+  const view = new View(canvas, $<HTMLCanvasElement>('near'));
+  const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // The creatures move, but the torn edge next to the posts holds still.
-  view.drift = false;
+
+  const stage = $('splash');
+  const splash = stage.querySelector<HTMLElement>('.splash')!;
+  const [far, near, intro] = [$('far'), $('near'), $('intro')];
+  const menu = [...document.querySelectorAll('.brand, .nav-links')];
+
+  // How far each layer travels per pixel of scroll. The page behind them travels 1.
+  const FAR = 0.25;
+  const NEAR = 0.8;
+  const NAME = 1.6;
+  const FRONT = 1.9; // The gradient's leading edge. The name stays ahead of it.
+  const DEPTH = 0.7; // The gradient's height, as a share of the splash.
+  const END = (1 + DEPTH) / FRONT; // The share of the splash to scroll before it's gone.
+
+  let scroll = 0;
+  function place(to: number) {
+    const h = splash.clientHeight;
+    scroll = Math.min(to, h);
+    const up = (rate: number) => `translate3d(0, ${(-scroll * rate).toFixed(1)}px, 0)`;
+    far.style.transform = up(FAR);
+    near.style.transform = up(NEAR);
+    near.style.opacity = scroll ? String(Math.max(0, 0.5 - (scroll / h) * 2.2)) : '';
+    intro.style.transform = up(NAME);
+    view.front = scroll ? h - scroll * (FRONT - FAR) : Infinity;
+    view.depth = h * DEPTH;
+    splash.toggleAttribute('data-moving', scroll > 0);
+    // Once the page shows through, it gets the pointer.
+    splash.toggleAttribute('data-through', scroll > h * 0.2);
+    // A phone's toolbar takes the color of whatever is next to it.
+    const color = scroll > h * 0.8 ? '#F1F4EC' : GROUND;
+    if (theme.content !== color) theme.content = color;
+  }
+
+  function follow(dt: number) {
+    const gap = Math.min(scrollY, splash.clientHeight) - scroll;
+    view.energy = Math.min(1, view.energy * Math.exp(-dt * 3.5) + Math.abs(gap) / 1500);
+    // Ease toward the scroll position, so a mouse wheel doesn't step.
+    if (gap) place(Math.abs(gap) < 0.5 ? scroll + gap : scroll + gap * (1 - Math.exp(-dt * 14)));
+    // Rest once the splash is gone, after the last cells clear.
+    if (Math.min(scroll, scrollY) >= splash.clientHeight * END) view.setVisible(false);
+  }
 
   let size = '';
-  const fit = () => {
+  function fit() {
     const next = `${canvas.clientWidth}x${canvas.clientHeight}@${devicePixelRatio}`;
     if (next === size) return;
     size = next;
-    view.depth = Math.min(canvas.clientHeight * 0.38, canvas.clientWidth * 0.3);
-    view.front = canvas.clientHeight - view.depth;
-    const text = ['.site-header nav', '#hero-text'].map((s) => document.querySelector(s)!.getBoundingClientRect());
-    // A narrow band has one clear lane, below the text. Keep creatures out of the edge, so they use it.
-    if (canvas.clientWidth < 700) {
-      const top = canvas.getBoundingClientRect().top + view.front + view.depth * 0.3;
-      text.push(new DOMRect(0, top, canvas.clientWidth, view.depth));
-    }
-    view.resize(text);
-  };
-
-  document.fonts.ready.then(() => {
-    fit();
-    hero.toggleAttribute('data-live', true);
-    new ResizeObserver(fit).observe(canvas);
-    if (still) return;
-    new IntersectionObserver(([entry]) => view.setVisible(entry!.isIntersecting)).observe(hero);
-    canvas.addEventListener('click', (e) => view.release(e.clientX, e.clientY));
-  });
-
-  // Category filter. The selected topic is kept in the URL (?topic=)
-  // so it survives Back and can be shared.
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter-btn')];
-  const slots = document.querySelectorAll<HTMLElement>('.post-slot');
-
-  const applyFilter = (category: string, animate: boolean) => {
-    buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.category === category)));
-    slots.forEach((slot) => {
-      const show = category === 'All' || slot.dataset.category === category;
-      const wasHidden = slot.hidden;
-      slot.hidden = !show;
-      slot.classList.toggle('revealed', animate && show && wasHidden);
-    });
-  };
-
-  const fromUrl = new URLSearchParams(location.search).get('topic');
-  if (fromUrl && buttons.some((btn) => btn.dataset.category === fromUrl)) {
-    applyFilter(fromUrl, false);
+    place(0);
+    view.resize([...menu, intro].map((el) => el.getBoundingClientRect()));
+    if (!still) place(scrollY);
+    view.draw();
   }
 
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const category = button.dataset.category ?? 'All';
-      applyFilter(category, true);
-      const url = new URL(location.href);
-      if (category === 'All') url.searchParams.delete('topic');
-      else url.searchParams.set('topic', category);
-      history.replaceState(null, '', url);
+  // Names the creature under the pointer, and follows it as it moves.
+  let pointer: [number, number] | null = null;
+  function label() {
+    const found = pointer && view.identify(...pointer);
+    tag.toggleAttribute('data-on', Boolean(found));
+    if (!found) return;
+    const [text, credit] = [tag.querySelector('b')!, tag.querySelector('small')!];
+    if (text.textContent !== found.name) [text.textContent, credit.textContent] = [found.name, found.credit];
+    tag.style.translate = `${Math.round(found.x)}px ${Math.round(Math.max(64, found.y))}px`;
+  }
+  view.onFrame = (dt) => {
+    follow(dt);
+    label();
+  };
+
+  // A click releases a creature. A mouse or pen drag scatters cells.
+  let last: [number, number] | null = null;
+  let dragged = false;
+  if (!still) {
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      last = [e.clientX, e.clientY];
+      dragged = false;
+      if (e.pointerType !== 'touch') canvas.setPointerCapture(e.pointerId);
     });
+    canvas.addEventListener('pointerup', (e) => {
+      if (last && !dragged) view.release(e.clientX, e.clientY);
+      last = null;
+    });
+    canvas.addEventListener('pointercancel', () => (last = null));
+  }
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    pointer = [e.clientX, e.clientY];
+    if (still) label();
+    if (!last || Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 10) return;
+    dragged = true;
+    view.scatter(last, [e.clientX, e.clientY]);
+    last = [e.clientX, e.clientY];
   });
+  canvas.addEventListener('pointerleave', () => {
+    pointer = null;
+    label();
+  });
+
+  await document.fonts.ready;
+  // Reduced motion gets a still frame that scrolls like any other header.
+  stage.toggleAttribute('data-live', !still);
+  fit();
+  splash.toggleAttribute('data-ready', true);
+  new ResizeObserver(fit).observe(canvas);
+  if (!still) {
+    const wake = () => {
+      if (Math.min(scroll, scrollY) < splash.clientHeight * END) view.setVisible(true);
+    };
+    addEventListener('scroll', wake, { passive: true });
+    wake();
+  }
 </script>
+
+<style>
+  /*
+    While you scroll, the splash stays pinned and dissolves, and the page slides up
+    behind it. The page starts at the same height with or without the effect.
+  */
+  .stage { height: var(--splash); }
+  .stage[data-live] { height: calc(var(--splash) * 2); }
+  .stage[data-live] + .page { margin-top: calc(var(--splash) * -1); }
+  .stage[data-live] .splash { position: sticky; top: 0; z-index: 1; }
+
+  .splash {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    height: var(--splash);
+    overflow: clip;
+    background: var(--ground);
+    color: var(--on-deep);
+  }
+
+  .splash[data-moving] { background: none; }
+  .splash[data-through], .splash[data-through] * { pointer-events: none; }
+
+  /* Both layers run past the splash, so they still cover it after they move up. */
+  .far, #near { position: absolute; top: 0; left: 0; width: 100%; }
+  .far { height: 125%; }
+  #near { height: 160%; filter: blur(14px); pointer-events: none; }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 1.4s var(--ease-out);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #field { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+  .splash[data-ready] #field { opacity: 1; }
+  .stage[data-live] #field { cursor: crosshair; }
+  .splash[data-ready] #near { opacity: 0.5; }
+  .splash[data-moving] canvas { transition: none; }
+
+  .intro {
+    position: relative;
+    width: fit-content;
+    pointer-events: none;
+    margin: 0 var(--inset) clamp(1.75rem, 5vh, 3.25rem);
+    /* Keeps the name readable when it passes over a creature. */
+    text-shadow: 0 1px 10px var(--ground), 0 0 3px var(--ground);
+  }
+
+  .intro h1 {
+    color: inherit;
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .intro p { margin-top: 0.35rem; color: var(--on-deep-3); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.45; }
+
+  /* The creature under the pointer, labeled like a survey note. */
+  .tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease-out);
+  }
+
+  .tag[data-on] { opacity: 1; }
+
+  .tag span {
+    display: block;
+    width: max-content;
+    transform: translate(-50%, calc(-100% - 0.6rem));
+    font: italic 400 1.0625rem/1.3 var(--font-display);
+    text-align: center;
+    text-shadow: 0 1px 6px var(--ground), 0 0 2px var(--ground);
+  }
+
+  .tag b { font-weight: 400; }
+  .tag small { display: block; color: var(--on-deep-3); font-size: 0.875rem; }
+
+  .page > section { padding: clamp(4rem, 2.5rem + 5vw, 7rem) var(--inset) 0; }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .about h2 {
+    font-size: clamp(2.375rem, 1.6rem + 3.2vw, 3.875rem);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .prose { max-width: 40rem; }
+  .prose p + p { margin-top: 1.1em; }
+  .about .prose { padding-top: 0.5rem; font-size: 1.125rem; }
+
+  .posts { margin-top: 2rem; list-style: none; border-bottom: 1px solid var(--rule-strong); }
+
+  .all { margin-top: 1.25rem; }
+  .all a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 960px) {
+    .about { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

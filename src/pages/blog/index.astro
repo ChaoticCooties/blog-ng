@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+// Drafts are listed only in local development, never in production builds.
+const published = await getCollection('blog', ({ data }) => data.draft !== true || import.meta.env.DEV);
+
+// Newest first
+const posts = published
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((post) => ({
+    title: post.data.title,
+    date: post.data.date,
+    description: post.data.description,
+    slug: post.slug,
+    category: post.data.category,
+    draft: post.data.draft === true,
+  }));
+
+const categories = ['All', ...[...new Set(posts.map((post) => post.category))].sort()];
+const countFor = (cat: string) =>
+  cat === 'All' ? posts.length : posts.filter((p) => p.category === cat).length;
+---
+
+<BaseLayout
+  title="Cooties@Blog | AI and security research"
+  description="Technical write-ups on AI security, LLM pentesting, and supply-chain vulnerability research."
+  image="/og-blog.png"
+  hero
+>
+  <section class="hero" id="hero">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="container">
+      <div id="hero-text">
+        <h1>Research</h1>
+        <p class="lede">
+          Technical projects and experiments that test how emerging technologies work in practice, with a focus on AI security.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container listing" aria-label="Posts">
+    <div class="filters" role="group" aria-label="Filter posts by topic">
+      {categories.map((cat) => (
+        <button type="button" class="filter-btn" data-category={cat} aria-pressed={cat === 'All' ? 'true' : 'false'}>
+          <span class="label">{cat}</span> <span class="count">{countFor(cat)}<span class="visually-hidden"> posts</span></span>
+        </button>
+      ))}
+    </div>
+
+    <div class="posts">
+      {posts.map((post) => (
+        <div class="post-slot" data-category={post.category}>
+          <PostCard {...post} />
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /*
+    A short stretch of the home page's field. Its last third dissolves into the page.
+    Without JavaScript, the header's torn edge closes it instead.
+  */
+  .hero {
+    position: relative;
+    background: var(--ground);
+    color: var(--on-deep-strong);
+  }
+
+  .hero .container {
+    position: relative;
+    padding-top: clamp(6.5rem, 5rem + 6vw, 10.5rem);
+    /* Narrow screens get more room, so creatures can pass below the text. */
+    padding-bottom: 12rem;
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--edge);
+    background: var(--torn-edge);
+    image-rendering: pixelated;
+  }
+
+  .hero[data-live] { background: none; }
+  .hero[data-live]::after { content: none; }
+
+  #field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero[data-live] #field { opacity: 1; }
+
+  #hero-text {
+    width: fit-content;
+    text-shadow: 0 1px 10px var(--ground), 0 0 3px var(--ground);
+  }
+
+  .hero h1 { color: inherit; }
+
+  .lede {
+    max-width: 36ch;
+    margin-top: 1rem;
+    color: var(--on-deep-2);
+    font-size: clamp(1.125rem, 1.05rem + 0.45vw, 1.375rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .listing { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Filters look and behave like the links in the header. */
+  .filter-btn {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: 400 1rem/1.5 var(--font-ui);
+    cursor: pointer;
+    transition: color 0.2s var(--ease-out);
+  }
+
+  .label {
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.5em;
+    transition: text-decoration-color 0.2s var(--ease-out);
+  }
+
+  .filter-btn:hover { color: var(--accent); }
+
+  .filter-btn[aria-pressed='true'] { color: var(--ink); }
+  .filter-btn[aria-pressed='true'] .label { text-decoration-color: var(--accent); }
+
+  .count {
+    margin-left: 0.15rem;
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .posts {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .post-slot[hidden] {
+    display: none;
+  }
+
+  .post-slot.revealed {
+    animation: slot-in 0.4s var(--ease-out) both;
+  }
+
+  @keyframes slot-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-slot.revealed { animation: none; }
+  }
+</style>
+
+<script>
+  import { View } from '../../life/view.ts';
+
+  const hero = document.getElementById('hero') as HTMLElement;
+  const canvas = document.getElementById('field') as HTMLCanvasElement;
+  const view = new View(canvas);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The creatures move, but the torn edge next to the posts holds still.
+  view.drift = false;
+
+  let size = '';
+  const fit = () => {
+    const next = `${canvas.clientWidth}x${canvas.clientHeight}@${devicePixelRatio}`;
+    if (next === size) return;
+    size = next;
+    view.depth = Math.min(canvas.clientHeight * 0.38, canvas.clientWidth * 0.3);
+    view.front = canvas.clientHeight - view.depth;
+    const text = ['.brand', '.nav-links', '#hero-text'].map((s) => document.querySelector(s)!.getBoundingClientRect());
+    // A narrow band has one clear lane, below the text. Keep creatures out of the edge, so they use it.
+    if (canvas.clientWidth < 700) {
+      const top = canvas.getBoundingClientRect().top + view.front + view.depth * 0.3;
+      text.push(new DOMRect(0, top, canvas.clientWidth, view.depth));
+    }
+    view.resize(text);
+  };
+
+  document.fonts.ready.then(() => {
+    fit();
+    hero.toggleAttribute('data-live', true);
+    new ResizeObserver(fit).observe(canvas);
+    if (still) return;
+    new IntersectionObserver(([entry]) => view.setVisible(entry!.isIntersecting)).observe(hero);
+    canvas.addEventListener('click', (e) => view.release(e.clientX, e.clientY));
+  });
+
+  // Category filter. The selected topic is kept in the URL (?topic=)
+  // so it survives Back and can be shared.
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter-btn')];
+  const slots = document.querySelectorAll<HTMLElement>('.post-slot');
+
+  const applyFilter = (category: string, animate: boolean) => {
+    buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.category === category)));
+    slots.forEach((slot) => {
+      const show = category === 'All' || slot.dataset.category === category;
+      const wasHidden = slot.hidden;
+      slot.hidden = !show;
+      slot.classList.toggle('revealed', animate && show && wasHidden);
+    });
+  };
+
+  const fromUrl = new URLSearchParams(location.search).get('topic');
+  if (fromUrl && buttons.some((btn) => btn.dataset.category === fromUrl)) {
+    applyFilter(fromUrl, false);
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const category = button.dataset.category ?? 'All';
+      applyFilter(category, true);
+      const url = new URL(location.href);
+      if (category === 'All') url.searchParams.delete('topic');
+      else url.searchParams.set('topic', category);
+      history.replaceState(null, '', url);
+    });
+  });
+</script>

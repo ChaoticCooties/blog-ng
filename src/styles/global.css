@@ -1,7 +1,7 @@
 /*
-  Cooties@Blog tokens, shared with the home page at cooties.io.
+  Tokens for cooties.io: the home page and the blog.
   A forest-green ground tears into a lichen page with a fine paper grain.
-  Posts stay clean for reading.
+  Posts stay clean for reading. Fonts are self-hosted.
 */
 
 /*
@@ -29,6 +29,28 @@
   line-gap-override: 0%;
 }
 
+@font-face {
+  font-family: 'Geist';
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   --bg: #F1F4EC;
   --paper: #FAFBF7;
@@ -49,7 +71,7 @@
 
   /* Text on the ground */
   --on-deep-strong: #FFFFFF;
-  --on-deep: #E4EDE6;
+  --on-deep: #F1F4EC;
   --on-deep-2: #C3D5C8;
   --on-deep-3: #98B4A0;
 
@@ -62,6 +84,9 @@
   --measure: 40rem;
   --wide: 60rem;
   --gutter: 2rem;
+  /* Side padding that lines a full-width section up with .container. */
+  --inset: max(var(--gutter), calc((100% - var(--page)) / 2));
+  --splash: max(100svh, 26rem);
 
   /* The torn edge: 7 rows of 6px cells, drawn by scripts/generate-edge.mjs. */
   --edge: 42px;
@@ -91,6 +116,9 @@ html {
   scrollbar-color: #8FAE8C var(--bg);
   -webkit-text-size-adjust: 100%;
 }
+
+/* The scrollbar stays dark until the page shows through the splash. */
+html:has(.splash:not([data-through])) { scrollbar-color: #36704D var(--ground); }
 
 body {
   background: var(--grain), var(--bg);

@@ -4,7 +4,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  site: 'https://blog.cooties.io',
+  site: 'https://cooties.io',
   integrations: [mdx()],
   markdown: {
     remarkPlugins: [remarkMath],

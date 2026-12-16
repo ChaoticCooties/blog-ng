@@ -66,7 +66,7 @@ export class Field {
       const { box } = face(c, isDiagonal(c) ? 1 : 0, 1);
       return Math.max(box.x1 - box.x0, box.y1 - box.y0) < roomiest;
     });
-    for (let i = 0; i < 120 && this.walkers.length < want; i++) this.invite(true);
+    for (let i = 0; i < 600 && this.walkers.length < want; i++) this.invite(true);
     this.mark();
   }
 
@@ -93,7 +93,7 @@ export class Field {
     if (this.gen % 8 === 0) this.sweep();
     // New arrivals wait for debris to clear, or they'd keep feeding it.
     if (this.gen % 12 === 0 && this.walkers.length < this.want && this.isClear()) {
-      for (let i = 0; i < 6; i++) if (this.invite(false)) break;
+      for (let i = 0; i < 30; i++) if (this.invite(false)) break;
     }
     this.mark();
   }

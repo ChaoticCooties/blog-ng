@@ -6,20 +6,20 @@ import { CREATURES, parseRle } from '../life/creatures.ts';
 const crab = CREATURES.find((c) => c.id === 'crab')!;
 ---
 
-<BaseLayout title="Page not found | Cooties@Blog" description="This page doesn't exist." noindex hero>
+<BaseLayout title="Page not found | Cooties" description="This page doesn't exist." noindex hero>
   <section class="not-found">
     <div class="container">
       <Sprite cells={parseRle(crab.rle)} scale={14} />
       <div>
         <h1>Nothing lives here</h1>
-        <p>This page doesn't exist, or it moved. <a href="/">Go to the list of posts</a>.</p>
+        <p>This page doesn't exist. <a href="/">Go to the home page</a>, or <a href="/blog">read the blog</a>.</p>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  /* A cold creature, like the 404 page on the home site. */
+  /* A cold creature on the same field as the home page. */
   .not-found {
     position: relative;
     background: var(--ground);
