@@ -9,5 +9,5 @@
 </p>
 
 <p align="center">
-  🔗 <a href="https://cooties.io"><strong>cooties.io</strong></a>
+  🔗 <a href="https://blog.cooties.io"><strong>blog.cooties.io</strong></a>
 </p>

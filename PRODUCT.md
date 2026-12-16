@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-Cooties@Blog is the personal research blog of Chegne Eu Joe, published at `cooties.io`. It publishes long-form writing on AI security, LLM pentesting, supply-chain vulnerability research, and opinion on AI and the security labor market. Success means a reader finishes a post, understands the argument, and comes away trusting the author's judgment.
+Cooties@Blog is the personal research blog of Chegne Eu Joe, published at `blog.cooties.io`. It publishes long-form writing on AI security, LLM pentesting, supply-chain vulnerability research, and opinion on AI and the security labor market. Success means a reader finishes a post, understands the argument, and comes away trusting the author's judgment.
 
 ## Positioning
 
