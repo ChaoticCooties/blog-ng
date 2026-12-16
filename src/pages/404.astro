@@ -1,44 +1,54 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Sprite from '../components/Sprite.astro';
+import { CREATURES, parseRle } from '../life/creatures.ts';
+
+const crab = CREATURES.find((c) => c.id === 'crab')!;
 ---
 
-<BaseLayout title="Page not found | Cooties@Blog" description="This page doesn't exist.">
-  <section class="band not-found contour-field contour-field--hero">
+<BaseLayout title="Page not found | Cooties@Blog" description="This page doesn't exist." noindex hero>
+  <section class="not-found">
     <div class="container">
-      <h1>Off the map.</h1>
-      <p class="lede">This page doesn't exist, or it moved. The research index lists every published post.</p>
-      <a class="back" href="/">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        Go to the research index
-      </a>
+      <Sprite cells={parseRle(crab.rle)} scale={14} />
+      <div>
+        <h1>Nothing lives here</h1>
+        <p>This page doesn't exist, or it moved. <a href="/">Go to the list of posts</a>.</p>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  /* A cold creature, like the 404 page on the home site. */
   .not-found {
-    padding-block: clamp(5rem, 3rem + 8vw, 10rem);
-    --contour-opacity: 0.55;
+    position: relative;
+    background: var(--ground);
+    color: var(--on-deep-strong);
   }
 
-  .lede {
-    margin-top: 1.25rem;
-    font-size: clamp(1.125rem, 1.05rem + 0.45vw, 1.375rem);
-    color: var(--ink-2);
-    max-width: 40ch;
+  .not-found::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--edge);
+    background: var(--torn-edge);
+    image-rendering: pixelated;
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    margin-top: 1.5rem;
-    font-family: var(--font-ui);
-    font-weight: 500;
-    color: var(--accent);
-    text-decoration: none;
+  .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    min-height: 80svh;
+    padding-block: 8rem clamp(1.75rem, 5vh, 3.25rem);
   }
+
+  .container > :global(svg) { align-self: center; max-width: 100%; height: auto; color: #5F9270; }
+  h1 { color: inherit; }
+  p { margin-top: 0.5rem; color: var(--on-deep-2); }
+  a { color: inherit; }
+  a:hover { color: var(--on-deep-strong); }
 </style>

@@ -1,4 +1,5 @@
-// Renders the shared social share cards from scripts/og/card.html.
+// Renders Project Umbra's share card from scripts/og/card.html. The blog's own card,
+// public/og-image.png, is a capture of the front page's creature band at 1200x630.
 // Needs Playwright and a Chrome install. Playwright isn't a project
 // dependency; point PLAYWRIGHT at an installed copy:
 //   PLAYWRIGHT=/path/to/node_modules/playwright/index.mjs node scripts/og/render-og.mjs
@@ -12,7 +13,6 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUTPUTS = {
-  blog: join(here, '..', '..', 'public', 'og-image.png'),
   umbra: process.env.UMBRA_OG || join(here, 'umbra-og.png'),
 };
 

@@ -2,16 +2,14 @@
 /*
   Design direction contract (Impeccable). Source-only; not shipped.
   See DESIGN.md for the recorded system.
-  THESIS: The research-lab journal (Transformer Circuits, OpenAI interpretability, Goodfire structure) set in a naturalist field survey; refuses stock topo wallpaper and cream-and-serif nature cliches.
-  OWN-WORLD: Lichen off-white #F1F4EC with fine paper grain, moss ink #1C2B21, fern accent #36704D, forest band #1D3526; generated topographic contour fields (index contours heavier) in heroes and bands only; Literata titles and italic map-annotation labels, Geist text; original robot logo untouched, header only.
-  STORY: A reader lands on a surveyed field of work, sees the strongest finding, opens a post, and reads it on a clean page with a contents rail and wide figures.
-  FIRST VIEWPORT: Header with robot logo; hero band on a contour field with the Literata title and lede left-aligned; post list begins within the first screen.
-  FORM: Field Survey, position 4 of 7; seed e068c7cc.
-  FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+  THESIS: The research-lab journal (Transformer Circuits, OpenAI interpretability, Goodfire structure), set in the same world as the home page at cooties.io.
+  OWN-WORLD: One forest-green ground #1D3526 that tears into a lichen page #F1F4EC through square pixels; fern accent #36704D; Literata titles, Geist text; the robot drawn in the same cells. Game of Life creatures live on the front page and the 404 page only.
+  STORY: A reader arrives from the home page or a link, recognizes the green header, and reads on a clean page with a contents rail and wide figures.
+  Source for src/life, Robot.astro, and Sprite.astro: the cooties-home repository. Change them there first.
 */
 import '../styles/global.css';
 import CodeCopyButton from '../components/CodeCopyButton.astro';
-import Logo from '../components/Logo.astro';
+import Robot from '../components/Robot.astro';
 
 interface Props {
   title?: string;
@@ -19,6 +17,8 @@ interface Props {
   image?: string;
   math?: boolean;
   noindex?: boolean;
+  /** The page opens with its own dark band, so the header sits on top of it. */
+  hero?: boolean;
 }
 
 const {
@@ -27,11 +27,13 @@ const {
   image = '/og-image.png',  // Use PNG for better LinkedIn/social media support
   math = false,
   noindex = false,
+  hero = false,
 } = Astro.props;
 
 const siteUrl = Astro.site || 'https://blog.cooties.io';
-// The home page introduces the author, so the blog has no About page of its own.
-const ABOUT_URL = 'https://cooties.io/#about';
+// Set PUBLIC_HOME_URL to point links at another copy of the home page.
+const HOME_URL = import.meta.env.PUBLIC_HOME_URL ?? 'https://cooties.io';
+const UMBRA_URL = 'https://umbraproject.io';
 const GITHUB_URL = 'https://github.com/chaoticcooties';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/joechegne';
 const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
@@ -47,13 +49,13 @@ const isResearch = path === '/' || path.startsWith('/blog');
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex, nofollow">}
-  <meta name="theme-color" content="#F1F4EC">
+  <meta name="theme-color" content="#1D3526">
   <title>{title}</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate" type="application/rss+xml" title="Cooties@Blog" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 
   <!-- Open Graph / Facebook / LinkedIn -->
   <meta property="og:type" content="website">
@@ -79,16 +81,19 @@ const isResearch = path === '/' || path.startsWith('/blog');
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
+  <header class:list={['site-header', { 'site-header--over': hero }]}>
     <nav class="container nav" aria-label="Primary">
-      <a href="/" class="brand" aria-label="Cooties@Blog home">
-        <Logo size={50} class="brand-mark" />
+      <a href={HOME_URL} class="brand" aria-label="Cooties home page">
+        <Robot />
         <span class="brand-name">Cooties</span>
       </a>
-      <div class="nav-links">
-        <a href="/" aria-current={isResearch ? 'page' : undefined}>Research</a>
-        <a href={ABOUT_URL}>About</a>
-      </div>
+      <ul class="nav-links">
+        <li><a href={`${HOME_URL}/#about`}>About</a></li>
+        <li><a href="/" aria-current={isResearch ? 'page' : undefined}>Blog</a></li>
+        <li><a href={UMBRA_URL}>Umbra</a></li>
+        <li class="wide-only"><a href={GITHUB_URL} rel="me">GitHub</a></li>
+        <li class="wide-only"><a href={LINKEDIN_URL} rel="me">LinkedIn</a></li>
+      </ul>
     </nav>
   </header>
 
@@ -98,7 +103,7 @@ const isResearch = path === '/' || path.startsWith('/blog');
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="meta">&copy; {new Date().getFullYear()} Chegne Eu Joe.</p>
+      <p class="meta">&copy; {new Date().getFullYear()} Chegne Eu Joe</p>
       <ul class="social" aria-label="Elsewhere">
         <li>
           <a href={GITHUB_URL} rel="me" aria-label="GitHub">
@@ -122,83 +127,97 @@ const isResearch = path === '/' || path.startsWith('/blog');
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--rule);
+    position: relative;
+    background: var(--ground);
+    color: var(--on-deep);
   }
+
+  /* The green tears into the page, like the splash on the home page. */
+  .site-header:not(.site-header--over)::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--edge);
+    background: var(--torn-edge);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  .site-header--over {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    background: none;
+    pointer-events: none;
+  }
+
+  .site-header--over a { pointer-events: auto; }
 
   .nav {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    min-height: 4.5rem;
-    padding-block: 0.5rem;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    font-size: 0.9375rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
+    min-height: 44px;
+    color: var(--on-deep);
     text-decoration: none;
-    color: var(--ink);
-  }
-
-  .brand:hover {
-    color: var(--ink);
-  }
-
-  .brand :global(.brand-mark) {
-    display: block;
-    flex-shrink: 0;
-    margin-top: -6px;
   }
 
   .brand-name {
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.375rem;
+    font-weight: 500;
+    font-size: 1.25rem;
     letter-spacing: -0.02em;
   }
 
   .nav-links {
     display: flex;
-    gap: 1.75rem;
-    font-family: var(--font-ui);
-    font-size: 0.9375rem;
+    gap: 0.25rem;
+    margin-right: -0.75rem;
+    list-style: none;
   }
 
   .nav-links a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 44px;
     min-height: 44px;
-    color: var(--ink-2);
-    text-decoration: none;
+    padding-inline: 0.75rem;
+    color: var(--on-deep);
+    text-decoration-color: transparent;
   }
 
-  .nav-links a:hover,
-  .nav-links a[aria-current='page'] {
-    color: var(--ink);
+  .brand:hover,
+  .nav-links a:hover {
+    color: var(--on-deep-strong);
   }
 
+  .nav-links a:hover { text-decoration-color: var(--on-deep-3); }
+
   .nav-links a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
+    text-decoration: underline 2px var(--on-deep-3);
     text-underline-offset: 0.5em;
   }
+
+  .site-header a:focus-visible { outline-color: var(--on-deep-strong); }
 
   main {
     min-height: calc(100vh - 12rem);
   }
 
   .site-footer {
-    margin-top: 7rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  /* Pages that end on a full-bleed band meet the footer directly. */
-  main:has(> :last-child.band) + .site-footer {
-    margin-top: 0;
+    margin-top: clamp(4rem, 2.5rem + 5vw, 7rem);
   }
 
   .footer-inner {
@@ -208,6 +227,12 @@ const isResearch = path === '/' || path.startsWith('/blog');
     gap: 1rem;
     flex-wrap: wrap;
     padding-block: 1.5rem 2rem;
+  }
+
+  .footer-inner::before {
+    content: '';
+    flex-basis: 100%;
+    border-top: 1px solid var(--rule-strong);
   }
 
   .social {
@@ -231,21 +256,11 @@ const isResearch = path === '/' || path.startsWith('/blog');
     background: var(--accent-wash);
   }
 
+  /* The footer carries these two links on small screens. */
   @media (max-width: 640px) {
-    .nav {
-      min-height: 3.5rem;
-    }
-
-    .nav-links {
-      gap: 1.25rem;
-    }
-
-    .site-footer {
-      margin-top: 5rem;
-    }
-
-    main:has(> :last-child.band) + .site-footer {
-      margin-top: 0;
-    }
+    .wide-only { display: none; }
+    .nav { gap: 0.5rem; }
+    .nav-links { gap: 0; margin-right: -0.5rem; }
+    .nav-links a { padding-inline: 0.5rem; }
   }
 </style>

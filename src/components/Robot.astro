@@ -1,0 +1,27 @@
+---
+// The Cooties robot, drawn in the same square cells as the creatures.
+interface Props {
+  /** The size of one cell, in pixels. */
+  cell?: number;
+}
+
+const { cell = 2 } = Astro.props;
+const rows = [
+  '..############..',
+  '.##############.',
+  '.##..........##.',
+  '###..........###',
+  '###..##..##..###',
+  '###..##..##..###',
+  '###..........###',
+  '###.#......#.###',
+  '.##..######..##.',
+  '.##..........##.',
+  '.##############.',
+  '..############..',
+  '.....######.....',
+];
+const d = rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join('');
+---
+
+<svg width={16 * cell} height={rows.length * cell} viewBox={`0 0 16 ${rows.length}`} shape-rendering="crispEdges" aria-hidden="true"><path d={d} fill="currentColor" /></svg>

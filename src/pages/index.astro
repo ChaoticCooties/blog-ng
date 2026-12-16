@@ -26,10 +26,12 @@ const countFor = (cat: string) =>
 <BaseLayout
   title="Cooties@Blog | AI and security research"
   description="Technical write-ups on AI security, LLM pentesting, and supply-chain vulnerability research."
+  hero
 >
-  <section class="band hero contour-field contour-field--hero">
+  <section class="hero" id="hero">
+    <canvas id="field" aria-hidden="true"></canvas>
     <div class="container">
-      <div class="hero-text">
+      <div id="hero-text">
         <h1>Research</h1>
         <p class="lede">
           Technical projects and experiments that test how emerging technologies work in practice, with a focus on AI security.
@@ -38,112 +40,123 @@ const countFor = (cat: string) =>
     </div>
   </section>
 
-  <section class="band band--white listing" aria-label="Posts">
-    <div class="container split">
-      <aside class="filters-col">
-        <p class="side-label" id="filter-label">Filter by</p>
-        <div class="filters" role="group" aria-labelledby="filter-label">
-          {categories.map((cat) => (
-            <button
-              type="button"
-              class="filter-btn"
-              data-category={cat}
-              aria-pressed={cat === 'All' ? 'true' : 'false'}
-            >
-              {cat}
-              <span class="count">{countFor(cat)}<span class="visually-hidden"> posts</span></span>
-            </button>
-          ))}
-        </div>
-      </aside>
+  <section class="container listing" aria-label="Posts">
+    <div class="filters" role="group" aria-label="Filter posts by topic">
+      {categories.map((cat) => (
+        <button type="button" class="filter-btn" data-category={cat} aria-pressed={cat === 'All' ? 'true' : 'false'}>
+          <span class="label">{cat}</span> <span class="count">{countFor(cat)}<span class="visually-hidden"> posts</span></span>
+        </button>
+      ))}
+    </div>
 
-      <div class="posts">
-        {posts.map((post, index) => (
-          <div class="post-slot" data-category={post.category}>
-            <PostCard {...post} featured={index === 0} />
-          </div>
-        ))}
-      </div>
+    <div class="posts">
+      {posts.map((post) => (
+        <div class="post-slot" data-category={post.category}>
+          <PostCard {...post} />
+        </div>
+      ))}
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  /*
+    A short stretch of the home page's field. Its last third dissolves into the page.
+    Without JavaScript, the header's torn edge closes it instead.
+  */
   .hero {
-    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
-    --contour-opacity: 0.55;
+    position: relative;
+    background: var(--ground);
+    color: var(--on-deep-strong);
   }
 
-
-
-
-  .hero-text {
-    max-width: 48rem;
+  .hero .container {
+    position: relative;
+    padding-top: clamp(6.5rem, 5rem + 6vw, 10.5rem);
+    /* Narrow screens get more room, so creatures can pass below the text. */
+    padding-bottom: 12rem;
+    pointer-events: none;
   }
 
-  .hero-text h1 {
-    margin-bottom: 1.25rem;
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--edge);
+    background: var(--torn-edge);
+    image-rendering: pixelated;
   }
+
+  .hero[data-live] { background: none; }
+  .hero[data-live]::after { content: none; }
+
+  #field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero[data-live] #field { opacity: 1; }
+
+  #hero-text {
+    width: fit-content;
+    text-shadow: 0 1px 10px var(--ground), 0 0 3px var(--ground);
+  }
+
+  .hero h1 { color: inherit; }
 
   .lede {
+    max-width: 36ch;
+    margin-top: 1rem;
+    color: var(--on-deep-2);
     font-size: clamp(1.125rem, 1.05rem + 0.45vw, 1.375rem);
     line-height: 1.45;
     letter-spacing: -0.01em;
-    color: var(--ink-2);
-    max-width: 36ch;
   }
 
-  .filters-col {
-    position: sticky;
-    top: 2rem;
-    align-self: start;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule-strong);
-  }
+  .listing { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
 
   .filters {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin-bottom: 1rem;
   }
 
+  /* Filters look and behave like the links in the header. */
   .filter-btn {
-    display: inline-flex;
-    align-items: center;
     min-height: 44px;
-    gap: 0.5rem;
-    padding: 0.4rem 1rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    background: var(--paper);
-    font-family: var(--font-ui);
-    font-size: 0.9375rem;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--ink-2);
+    font: 400 1rem/1.5 var(--font-ui);
     cursor: pointer;
-    transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+    transition: color 0.2s var(--ease-out);
   }
 
-  .filter-btn:hover {
-    border-color: var(--ink-3);
-    color: var(--ink);
+  .label {
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.5em;
+    transition: text-decoration-color 0.2s var(--ease-out);
   }
 
-  .filter-btn[aria-pressed='true'] {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--paper);
-  }
+  .filter-btn:hover { color: var(--accent); }
+
+  .filter-btn[aria-pressed='true'] { color: var(--ink); }
+  .filter-btn[aria-pressed='true'] .label { text-decoration-color: var(--accent); }
 
   .count {
+    margin-left: 0.15rem;
+    color: var(--ink-3);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-  }
-
-  .filter-btn[aria-pressed='true'] .count {
-    color: var(--paper);
   }
 
   .posts {
@@ -166,28 +179,43 @@ const countFor = (cat: string) =>
   @media (prefers-reduced-motion: reduce) {
     .post-slot.revealed { animation: none; }
   }
-
-  @media (max-width: 800px) {
-
-
-    .filters-col {
-      position: static;
-      border-top: 0;
-      padding-top: 0;
-    }
-
-    .filters {
-      flex-direction: row;
-      flex-wrap: wrap;
-    }
-
-    .filter-btn {
-      min-height: 44px;
-    }
-  }
 </style>
 
 <script>
+  import { View } from '../life/view.ts';
+
+  const hero = document.getElementById('hero') as HTMLElement;
+  const canvas = document.getElementById('field') as HTMLCanvasElement;
+  const view = new View(canvas);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The creatures move, but the torn edge next to the posts holds still.
+  view.drift = false;
+
+  let size = '';
+  const fit = () => {
+    const next = `${canvas.clientWidth}x${canvas.clientHeight}@${devicePixelRatio}`;
+    if (next === size) return;
+    size = next;
+    view.depth = Math.min(canvas.clientHeight * 0.38, canvas.clientWidth * 0.3);
+    view.front = canvas.clientHeight - view.depth;
+    const text = ['.site-header nav', '#hero-text'].map((s) => document.querySelector(s)!.getBoundingClientRect());
+    // A narrow band has one clear lane, below the text. Keep creatures out of the edge, so they use it.
+    if (canvas.clientWidth < 700) {
+      const top = canvas.getBoundingClientRect().top + view.front + view.depth * 0.3;
+      text.push(new DOMRect(0, top, canvas.clientWidth, view.depth));
+    }
+    view.resize(text);
+  };
+
+  document.fonts.ready.then(() => {
+    fit();
+    hero.toggleAttribute('data-live', true);
+    new ResizeObserver(fit).observe(canvas);
+    if (still) return;
+    new IntersectionObserver(([entry]) => view.setVisible(entry!.isIntersecting)).observe(hero);
+    canvas.addEventListener('click', (e) => view.release(e.clientX, e.clientY));
+  });
+
   // Category filter. The selected topic is kept in the URL (?topic=)
   // so it survives Back and can be shared.
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter-btn')];

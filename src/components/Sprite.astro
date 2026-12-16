@@ -1,0 +1,19 @@
+---
+// Draws a list of live cells as crisp SVG squares.
+import type { Cell } from '../life/creatures.ts';
+
+interface Props {
+  cells: readonly Cell[];
+  scale?: number;
+  color?: string;
+}
+
+const { cells, scale = 3, color = 'currentColor' } = Astro.props;
+const x0 = Math.min(...cells.map((c) => c[0]));
+const y0 = Math.min(...cells.map((c) => c[1]));
+const w = Math.max(...cells.map((c) => c[0])) - x0 + 1;
+const h = Math.max(...cells.map((c) => c[1])) - y0 + 1;
+const d = cells.map(([x, y]) => `M${x - x0} ${y - y0}h.86v.86h-.86z`).join('');
+---
+
+<svg width={w * scale} height={h * scale} viewBox={`0 0 ${w - 0.14} ${h - 0.14}`} aria-hidden="true"><path d={d} fill={color} /></svg>

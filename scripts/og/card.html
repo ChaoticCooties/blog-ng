@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  Social share card template (1200x630), shared by blog.cooties.io and umbra.cooties.io.
-  Render with scripts/og/render-og.mjs. Select a card with ?card=blog or ?card=umbra.
+  Social share card template (1200x630) for Project Umbra.
+  Render with scripts/og/render-og.mjs.
 -->
 <html lang="en">
 <head>
@@ -42,7 +42,7 @@
     background: var(--contour);
     opacity: 0.7;
     -webkit-mask:
-      url('../../public/textures/contours-statement.svg') center / cover no-repeat,
+      url('contours-statement.svg') center / cover no-repeat,
       linear-gradient(90deg, transparent 38%, #000 75%);
     -webkit-mask-composite: source-in;
   }
@@ -101,14 +101,7 @@
   <div class="field"></div>
   <main class="card" id="card"></main>
   <script>
-    const ROBOT = `<svg class="mark" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(8, 12) scale(1)"><g stroke="#5B3320" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="62" y="112" width="22" height="60" rx="6" fill="#B6AAA0"/><rect x="172" y="112" width="22" height="60" rx="6" fill="#B6AAA0"/><rect x="62" y="90" width="132" height="110" rx="24" fill="#FCEFD9"/><rect x="82" y="110" width="92" height="72" rx="18" fill="#F9E6CF"/><rect x="96" y="190" width="64" height="20" rx="6" fill="#FCEFD9"/></g><g fill="#5B3320"><circle cx="112" cy="138" r="4"/><circle cx="144" cy="138" r="4"/></g><path d="M112 150 C118 158, 138 158, 144 150" fill="none" stroke="#5B3320" stroke-width="4" stroke-linecap="round"/></g></svg>`;
     const CARDS = {
-      blog: {
-        mark: ROBOT,
-        title: 'Cooties@Blog',
-        subtitle: 'Hands-on research in AI safety and cybersecurity.',
-        domain: 'blog.cooties.io',
-      },
       umbra: {
         mark: '<img class="mark mark--umbra" src="umbra-mark.png" alt="">',
         title: 'Project Umbra',
@@ -116,7 +109,7 @@
         domain: 'umbra.cooties.io',
       },
     };
-    const key = new URLSearchParams(location.search).get('card') || 'blog';
+    const key = new URLSearchParams(location.search).get('card') || 'umbra';
     const c = CARDS[key];
     document.body.classList.add(key);
     document.getElementById('card').innerHTML =
