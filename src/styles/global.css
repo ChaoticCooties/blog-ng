@@ -4,29 +4,20 @@
   Posts stay clean for reading. Fonts are self-hosted.
 */
 
-/*
-  Literata's line box is 1.485em tall, so in headings with tight line spacing, each
-  selected line covers the one before it. These boxes fit the letters instead.
-*/
+/* Redaction's smooth cut. The numbered cuts have pixel edges, which look rough at large sizes. */
 @font-face {
-  font-family: 'Literata';
-  src: url('@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2') format('woff2-variations');
-  font-weight: 200 900;
+  font-family: 'Redaction';
+  src: url('@fontsource/redaction/files/redaction-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
-  ascent-override: 83%;
-  descent-override: 25%;
-  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Literata';
-  src: url('@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2') format('woff2-variations');
+  font-family: 'Redaction';
+  src: url('@fontsource/redaction/files/redaction-latin-400-italic.woff2') format('woff2');
   font-style: italic;
-  font-weight: 200 900;
+  font-weight: 400;
   font-display: swap;
-  ascent-override: 83%;
-  descent-override: 25%;
-  line-gap-override: 0%;
 }
 
 @font-face {
@@ -74,7 +65,7 @@
   --danger-soft: #C97560;
   --clay: #B98A7A;
 
-  --font-display: 'Literata', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Redaction', 'Iowan Old Style', Georgia, serif;
   --font-text: 'Geist', system-ui, sans-serif;
   --font-ui: 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -126,6 +117,29 @@ body {
   }
 }
 
+/*
+  Parallax. An element with `.drift` travels against the page as it crosses the
+  screen: a positive --drift leads the scroll, a negative one lags behind it.
+  Halfway through, every element sits where the layout puts it, so the page is
+  correct at rest and at the middle of a scroll.
+*/
+.drift { --drift: 1rem; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes drift {
+  from { translate: 0 var(--drift); }
+  to { translate: 0 calc(var(--drift) * -1); }
+}
+
 /* Only decorative motion stops; state changes still render. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -158,7 +172,7 @@ body {
   padding-inline: var(--gutter);
 }
 
-/* Type: Literata display, Geist text */
+/* Type: Redaction display, Geist text */
 h1, h2, h3, h4 {
   color: var(--ink);
   line-height: 1.2;
@@ -168,26 +182,24 @@ h1, h2, h3, h4 {
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-optical-sizing: none;
-  font-variation-settings: 'opsz' 24;
+  font-weight: 400;
 }
 
 h1 {
-  font-size: clamp(2.375rem, 1.6rem + 3.2vw, 3.875rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.5rem, 1.7rem + 3.3vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
 }
 
 h2 {
-  font-size: clamp(1.625rem, 1.35rem + 1vw, 2rem);
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 h3 {
-  font-size: 1.375rem;
-  letter-spacing: -0.01em;
+  font-size: 1.4375rem;
+  letter-spacing: -0.005em;
 }
 
 h4 {
@@ -283,6 +295,7 @@ pre code {
 }
 
 ::selection {
-  background: var(--accent-wash);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--bg);
+  text-shadow: none;
 }

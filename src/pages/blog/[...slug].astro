@@ -64,8 +64,8 @@ const published = entry.data.date.toLocaleDateString('en-US', {
           />
         </div>
       )}
-      <h1>{entry.data.title}</h1>
-      <p class="standfirst">{entry.data.description}</p>
+      <h1 class="drift">{entry.data.title}</h1>
+      <p class="standfirst drift">{entry.data.description}</p>
 
       <dl class="byline">
         <div>
@@ -176,8 +176,11 @@ const published = entry.data.date.toLocaleDateString('en-US', {
   }
 
   .article-header h1 {
+    --drift: 1rem;
     margin-bottom: 1.25rem;
   }
+
+  .standfirst { --drift: -0.75rem; }
 
   .standfirst {
     font-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.4375rem);
@@ -496,15 +499,6 @@ const published = entry.data.date.toLocaleDateString('en-US', {
     color: var(--ink);
   }
 
-  .article-body :global(.lead-image) {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 7;
-    object-fit: cover;
-    /* Drops a black background into the page. */
-    mix-blend-mode: lighten;
-  }
-
   .article-body :global(img) {
     display: block;
     max-width: 100%;
@@ -606,8 +600,7 @@ const published = entry.data.date.toLocaleDateString('en-US', {
 
   .post-nav-title {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 1.125rem;
+    font-size: 1.1875rem;
     line-height: 1.3;
   }
 

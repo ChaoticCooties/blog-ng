@@ -31,6 +31,16 @@ const formattedDate = date.toLocaleDateString('en-US', {
   </p>
 </article>
 
+<script>
+  // A click on the description or date opens the post, unless it ends a text selection.
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    const row = target.closest('.post-row');
+    if (!row || target.closest('a') || getSelection()?.toString()) return;
+    row.querySelector('a')!.dispatchEvent(new MouseEvent('click', e));
+  });
+</script>
+
 <style>
   .post-row {
     position: relative;
@@ -43,9 +53,9 @@ const formattedDate = date.toLocaleDateString('en-US', {
   }
 
   .post-title {
-    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
-    line-height: 1.3;
-    letter-spacing: normal;
+    font-size: clamp(1.4375rem, 1.25rem + 0.65vw, 1.75rem);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
   }
 
   .post-title a {
@@ -59,6 +69,9 @@ const formattedDate = date.toLocaleDateString('en-US', {
     inset: 0;
   }
 
+  /* These sit above the link, so you can select them. */
+  .post-about, .post-meta { position: relative; }
+
   .post-row:hover .post-title a {
     color: var(--accent);
   }
@@ -66,6 +79,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
   .post-about {
     grid-column: 1;
     max-width: 42rem;
+    justify-self: start;
     color: var(--ink-2);
     font-size: 1rem;
     line-height: 1.6;

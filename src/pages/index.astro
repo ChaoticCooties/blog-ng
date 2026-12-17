@@ -35,46 +35,46 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     </div>
   </div>
 
-  <div class="page">
+  <div class="page" id="page">
     <section class="about" id="about">
-      <Statement text="Every system makes assumptions." accent="I go looking for the wrong ones." />
+      <Statement text="Every decision boundary hides an edge case." accent="The interesting work happens on the wrong side of it." />
+      <p class="lead" data-float>
+        I work in offensive security and AI safety. I write up my projects and experiments: what I learned, what worked, and what didn't.
+      </p>
       <div class="prose">
-        <p>
-          I work in offensive security and AI safety. I write up my projects and experiments: what I learned, what worked, and what didn't.
-        </p>
-        <p>
+        <p data-float>
           I also work on <a href={UMBRA}>Project Umbra</a>, an AI security experiment that publishes advisories for the vulnerabilities it finds. Its scanner flagged <a href="/blog/project-umbra/">a real backdoor in a WordPress plugin</a>, with no prior knowledge of the campaign behind it.
         </p>
-        <p>
+        <p data-float>
           Understanding a concept deeply matters as much to me as testing it in a real system. I study the ideas behind a technology, then examine how it behaves when it's built, stressed, or applied in context.
         </p>
       </div>
     </section>
 
     <section class="writing" aria-labelledby="writing-title">
-      <h2 id="writing-title">Selected writing</h2>
+      <h2 id="writing-title" data-float>Selected writing</h2>
       <ol class="posts">
         {posts.map(({ slug, data }) => (
-          <li><PostCard {...data} slug={slug} level="h3" /></li>
+          <li data-float><PostCard {...data} slug={slug} level="h3" /></li>
         ))}
       </ol>
-      <p class="all"><a href="/blog">Read all posts on the blog</a></p>
+      <p class="all" data-float><a href="/blog">Read all posts on the blog</a></p>
     </section>
 
     <section class="about safety" id="safety" aria-labelledby="safety-title">
       <canvas id="safety-field" aria-hidden="true"></canvas>
-      <Statement id="safety-title" text="Humanity is at an inflection point." accent="I want us to make it through." />
+      <Statement id="safety-title" text="Humanity is reaching an inflection point." accent="For the first time, our greatest risk isn't a lack of intelligence—it's creating intelligence we cannot align." />
+      <p class="lead" data-float>
+        Our future isn't guaranteed, but I believe we can steer it right. AI safety needs more people than ever. My part is to apply my background in security and adversarial machine learning.
+      </p>
       <div class="prose">
-        <p>
-          I also work on AI safety. I believe that our future isn't guaranteed, and that preserving it takes work. My part is studying how language models behave under adversarial pressure, and where AI safety and AI security meet.
-        </p>
-        <p>
+        <p data-float>
           For our TARA Program capstone, Raniera Te Moni and I ran 6,360 jailbreak attempts against two models. We looked at <a href="/blog/severity-aware-jailbreak-risk/">how harmful the successful ones were</a>, not only how many succeeded. It was awarded as a spotlight project.
         </p>
-        <p>
+        <p data-float>
           I also test <a href="/blog/anatomy/">which tactics get past a model's refusals</a>, and how one refusal shapes the rest of a conversation.
         </p>
-        <p>
+        <p data-float>
           To discuss AI safety, these projects, or a possible collaboration, reach out on <a href={GITHUB} rel="me">GitHub</a> or <a href={LINKEDIN} rel="me">LinkedIn</a>.
         </p>
       </div>
@@ -83,6 +83,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
 </BaseLayout>
 
 <script>
+  import { float, reach } from '../lib/float.ts';
   import { View } from '../life/view.ts';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -90,6 +91,12 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   const tag = $('tag');
   const view = new View(canvas, $<HTMLCanvasElement>('near'));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The fields part around text that moves in front of them.
+  const boxes = (selector: string) => {
+    const els = [...document.querySelectorAll(selector)];
+    return () => els.map((el) => el.getBoundingClientRect());
+  };
+  view.text = boxes('.intro > *, #about .line');
 
   const stage = $('splash');
   const splash = stage.querySelector<HTMLElement>('.splash')!;
@@ -188,12 +195,22 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   // A second field swims around the AI safety section.
   const safety = $('safety');
   const sea = new View($<HTMLCanvasElement>('safety-field'));
+  sea.text = boxes('#safety .line');
   let seaSize = '';
   function fitSea() {
     const { clientWidth: w, clientHeight: h } = $('safety-field');
     if (`${w}x${h}@${devicePixelRatio}` === seaSize) return;
     seaSize = `${w}x${h}@${devicePixelRatio}`;
-    sea.resize([...safety.querySelectorAll('h2, .prose')].map((el) => el.getBoundingClientRect()));
+    // Keep creatures away from the text and everywhere it floats to. The statement hovers
+    // over them, and then rests at the bottom of its scene.
+    const [up, down] = still ? [0, 0] : reach();
+    const scene = safety.querySelector('.scene')!.getBoundingClientRect();
+    const title = safety.querySelector<HTMLElement>('.statement')!.offsetHeight;
+    const text = [...safety.querySelectorAll('.lead, .prose')].map((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return new DOMRect(x, y - up, width, height + up + down);
+    });
+    sea.resize([new DOMRect(scene.x, scene.bottom - title, scene.width, title), ...text]);
   }
 
   await document.fonts.ready;
@@ -208,6 +225,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   splash.toggleAttribute('data-ready', true);
   new ResizeObserver(fit).observe(canvas);
   if (!still) {
+    float($('page'));
     const wake = () => {
       if (Math.min(scroll, scrollY) < splash.clientHeight * END) view.setVisible(true);
     };
@@ -239,7 +257,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   }
 
   .splash[data-moving] { background: none; }
-  .splash[data-through], .splash[data-through] * { pointer-events: none; }
+  .splash[data-through], .splash[data-through] :is(.far, canvas) { pointer-events: none; }
 
   /* Both layers run past the splash, so they still cover it after they move up. */
   .far, #near { position: absolute; top: 0; left: 0; width: 100%; }
@@ -268,6 +286,9 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     text-shadow: 0 1px 10px var(--bg), 0 0 3px var(--bg);
   }
 
+  /* You can select the name, and the space around it still reaches the field. */
+  .intro > * { width: fit-content; pointer-events: auto; }
+
   .intro h1 {
     color: inherit;
     font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
@@ -293,7 +314,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     display: block;
     width: max-content;
     transform: translate(-50%, calc(-100% - 0.6rem));
-    font: italic 400 1.0625rem/1.3 var(--font-display);
+    font: italic 400 1.125rem/1.3 var(--font-display);
     text-align: center;
     text-shadow: 0 1px 6px var(--bg), 0 0 2px var(--bg);
   }
@@ -301,39 +322,50 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   .tag b { font-weight: 400; }
   .tag small { display: block; color: var(--ink-3); font-size: 0.875rem; }
 
-  .page > section { padding: clamp(4rem, 2.5rem + 5vw, 7rem) var(--inset) 0; }
+  .page { --pad: clamp(4rem, 2.5rem + 5vw, 7rem); }
+  .page > section { padding: var(--pad) var(--inset) 0; }
 
-  /* The statement runs wide, and the text sits under it on the right. */
+  /* Each statement hovers --pin from the top of the screen for --hold of scrolling. */
+  @media (prefers-reduced-motion: no-preference) {
+    .page { --pin: 32svh; --hold: 50svh; }
+    /* A link to a section lands where its statement and text are both in view. */
+    .about { scroll-margin-top: calc(var(--pin) - var(--pad) - var(--hold)); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+    .page { --hold: 30svh; }
+  }
+
+  /* The statement spans the page. Under it, the lead sits left and the details right. */
   .about {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(2rem, 1.25rem + 3vw, 4rem) clamp(2rem, 6vw, 6rem);
   }
 
-  .about > :global(h2) { grid-column: 1 / -1; }
+  .about > :global(.scene) { grid-column: 1 / -1; }
+
+  .lead {
+    max-width: 34rem;
+    font: 400 clamp(1.4375rem, 1.2rem + 0.95vw, 2rem)/1.32 var(--font-display);
+    letter-spacing: -0.01em;
+  }
 
   .prose {
-    grid-column: 2;
-    max-width: 40rem;
+    max-width: 38rem;
     color: var(--ink-2);
-    font-size: 1.0625rem;
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+    line-height: 1.65;
   }
 
   .prose p + p { margin-top: 1.1em; }
-
-  .prose p:first-child {
-    color: var(--ink);
-    font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.375rem);
-    line-height: 1.5;
-    letter-spacing: -0.01em;
-  }
 
   .prose a { color: var(--accent); }
   .prose a:hover { color: var(--ink); }
 
   .safety { position: relative; padding-bottom: clamp(3rem, 2rem + 4vw, 6rem) !important; }
   .safety > :global(:not(canvas)) { position: relative; pointer-events: none; }
-  .safety > :global(:not(canvas) a) { pointer-events: auto; }
+  .safety > :is(.lead, .prose) { pointer-events: auto; }
 
   #safety-field {
     position: absolute;
@@ -345,13 +377,13 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     mask-image: linear-gradient(transparent, #000 6rem calc(100% - 6rem), transparent);
   }
 
-  .posts { margin-top: 2rem; list-style: none; border-bottom: 1px solid var(--rule-strong); }
+  .posts { margin-top: 2rem; list-style: none; }
+  .posts li:last-child { border-bottom: 1px solid var(--rule-strong); }
 
   .all { margin-top: 1.25rem; }
   .all a { display: inline-flex; align-items: center; min-height: 44px; }
 
   @media (max-width: 960px) {
     .about { grid-template-columns: minmax(0, 1fr); }
-    .prose { grid-column: 1; }
   }
 </style>

@@ -3,13 +3,13 @@
   Design direction contract (Impeccable). Source-only; not shipped.
   See DESIGN.md for the recorded system.
   THESIS: The research-lab journal (Transformer Circuits, OpenAI interpretability, Goodfire structure), set in the same world as the home page.
-  OWN-WORLD: One dark green, close to black (#0E1712), on every page, with soft lichen text and a fern accent. On the home page the creatures' field dissolves into the page through lit green pixels. Literata titles, Geist text; the robot drawn in the same cells. Game of Life creatures live on the home page, the blog index, and the 404 page only.
+  OWN-WORLD: One dark green, close to black (#0E1712), on every page, with soft lichen text and a fern accent. On the home page the creatures' field dissolves into the page through lit green pixels. Redaction titles, Geist text; the robot drawn in the same cells. Game of Life creatures live on the home page, the blog index, and the 404 page only.
   STORY: A reader arrives from the home page or a link, recognizes the robot and the creatures, and reads on a clean page with a contents rail and wide figures.
 */
 import '../styles/global.css';
 import CodeCopyButton from '../components/CodeCopyButton.astro';
 import textFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import displayFont from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+import displayFont from '@fontsource/redaction/files/redaction-latin-400-normal.woff2?url';
 import Robot from '../components/Robot.astro';
 
 interface Props {
@@ -158,9 +158,8 @@ const blogCurrent = /^\/blog\/?$/.test(path) ? 'page' : path.startsWith('/blog')
 
   .brand-name {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 1.25rem;
-    letter-spacing: -0.02em;
+    font-size: 1.3125rem;
+    letter-spacing: -0.01em;
   }
 
   .nav-links {

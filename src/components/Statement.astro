@@ -13,37 +13,58 @@ const lines = [
   { words: first, from: 0, key: false },
   { words: accent.split(' '), from: first.length, key: true },
 ];
+const last = first.length + lines[1].words.length - 1;
 ---
 
-<h2 class="statement" id={id}>
-  {lines.map(({ words, from, key }) => (
-    <span class:list={['line', { key }]}>
-      {words.map((word, i) => <Fragment><span class="word" style={`--i: ${from + i}`}>{word}</span>{' '}</Fragment>)}
-    </span>
-  ))}
-</h2>
+<div class="scene">
+  <h2 class="statement" id={id} style={`--last: ${last}`}>
+    {lines.map(({ words, from, key }) => (
+      <span class:list={['line', { key }]}>
+        {words.map((word, i) => <Fragment><span class="word" style={`--i: ${from + i}`}>{word}</span>{' '}</Fragment>)}
+      </span>
+    ))}
+  </h2>
+</div>
 
 <style>
+  /*
+    The statement hovers at --pin while you scroll through --hold, in front of the
+    field. src/lib/float.ts moves its lines and sets --t, the scene's progress.
+  */
+  .scene::after { content: ''; display: block; height: var(--hold, 0px); }
+
   .statement {
-    font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-    view-timeline: --statement;
+    position: sticky;
+    top: var(--pin, 0px);
+    z-index: 2;
+    /* The longest opening line is 18.2em wide, so it spans the page without wrapping. */
+    font-size: calc(min(var(--page), 100vw - var(--gutter) * 2) / 18.5);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    /* Keeps the words readable over the field. */
+    text-shadow: 0 2px 14px var(--bg), 0 0 4px var(--bg);
   }
 
-  .line { --lit: var(--ink); display: block; text-wrap: balance; }
+  /* Narrow screens wrap the opening line in two, and the longest half is 9.7em wide. */
+  @media (max-width: 760px) {
+    .statement { font-size: min(4rem, (100vw - var(--gutter) * 2) / 9.9); }
+  }
+
+  .line {
+    --lit: var(--ink);
+    display: block;
+    width: fit-content;
+    text-wrap: balance;
+    pointer-events: auto;
+  }
+
   .key { --lit: var(--accent); }
   .word { color: var(--lit); }
 
-  /* The words light up in order as the heading scrolls into view. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .word {
-        animation: light linear both;
-        animation-timeline: --statement;
-        animation-range: cover calc(5% + var(--i) * 1.3%) cover calc(14% + var(--i) * 1.3%);
-      }
-    }
+  /* The words light up in order. The paused animation shows the frame that --t picks. */
+  .statement[data-live] .word {
+    animation: light 1s linear both paused;
+    animation-delay: calc((0.06 + 0.6 * var(--i) / var(--last) - var(--t, 1)) * 6s);
   }
 
   @keyframes light {

@@ -14,7 +14,7 @@
     "@astrojs/rss": "^4.0.19",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource/redaction": "^5.3.2",
     "astro": "^5.0.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"

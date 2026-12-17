@@ -30,6 +30,8 @@ export const PAGE = 0.71;
 /** From this level, the gaps between cells show the page's text. */
 const LIGHT = 0.5;
 const VOID = abgr(GROUND);
+/** How far from hovering text the field starts to thin out, in cells. */
+const PART = 5;
 /** A creature's colors over the gradient, from cold to newborn. */
 const BODY = ['#36704D', '#5FA57C', '#A3C2A1', '#DCE8D9'].map(abgr);
 
@@ -49,6 +51,7 @@ export class View {
   private nearField?: Field;
   private image!: ImageData;
   private light!: ImageData;
+  private cut!: Uint8Array; // Cells that make way for text.
   private px = 10; // Device pixels per cell.
   private dpr = 1;
   private due = 0;
@@ -65,6 +68,9 @@ export class View {
   depth = 1;
   /** How hard the gradient glitches, from 0 to 1. */
   energy = 0;
+  /** Returns boxes of text in front of the canvas, in viewport pixels. The field parts around them. */
+  text?: () => readonly DOMRect[];
+
   /** `near` is an optional second canvas for a large, out-of-focus creature. */
   constructor(canvas: HTMLCanvasElement, near?: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -99,6 +105,7 @@ export class View {
     this.field = new Field(cols, rows, CREATURES, Math.max(3, Math.min(13, Math.round((cols * rows) / 2100))), keepOut);
     this.image = this.loCtx.createImageData(cols, rows);
     this.light = this.loCtx.createImageData(cols, rows);
+    this.cut = new Uint8Array(cols * rows);
     this.lo.width = cols;
     this.lo.height = rows;
 
@@ -189,12 +196,33 @@ export class View {
     this.draw();
   };
 
+  /** Marks the cells under the text, and thins out the ones around it. */
+  private part(): void {
+    const { cut, field } = this;
+    cut.fill(0);
+    if (!this.text) return;
+    const css = this.px / this.dpr;
+    const origin = this.canvas.getBoundingClientRect();
+    for (const r of this.text()) {
+      const [x0, x1] = [(r.left - origin.left) / css, (r.right - origin.left) / css];
+      const [y0, y1] = [(r.top - origin.top) / css, (r.bottom - origin.top) / css];
+      for (let y = Math.max(0, Math.floor(y0 - PART)); y < Math.min(field.rows, y1 + PART); y++) {
+        const dy = Math.max(y0 - y - 1, y - y1, 0);
+        for (let x = Math.max(0, Math.floor(x0 - PART)); x < Math.min(field.cols, x1 + PART); x++) {
+          const dx = Math.max(x0 - x - 1, x - x1, 0);
+          if (threshold(x, y) >= Math.hypot(dx, dy) / PART) cut[y * field.cols + x] = 1;
+        }
+      }
+    }
+  }
+
   draw(): void {
     const { ctx, px, field, glyphs, melt } = this;
     const css = px / this.dpr;
     const front = this.front / css;
     const depth = this.depth / css;
     if (front < field.rows) melt.fill(front, depth);
+    this.part();
     const { heat, shade } = field;
     const wide = field.world.cols;
     const embers: number[] = [];
@@ -204,6 +232,10 @@ export class View {
     for (let y = 0; y < field.rows; y++) {
       let i = (y + MARGIN) * wide + MARGIN;
       for (let x = 0; x < field.cols; x++, i++, k++) {
+        if (this.cut[k]) {
+          out[k] = 0;
+          continue;
+        }
         const h = heat[i]!;
         if (y > front) {
           const v = melt.level[k]!;
