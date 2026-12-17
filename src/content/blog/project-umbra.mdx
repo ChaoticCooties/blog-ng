@@ -5,14 +5,14 @@ date: 2026-04-21
 category: 'Cybersecurity'
 tags: ['supply-chain', 'llm', 'vulnerability-research', 'pentesting']
 draft: false
+cover: '../../assets/umbra-cover.webp'
+coverAlt: 'The Umbra logo, an eye inside a shield, above the title Project Umbra: Retrospective on supply chain tooling research.'
+banner: '../../assets/umbra-banner.webp'
+bannerAlt: 'Project Umbra logo: a stylized eye inside a shield.'
 ---
 
 import ArchitectureBenchmark from '../../components/ArchitectureBenchmark.astro';
-import { Image } from 'astro:assets';
-import umbraLogo from '../../assets/project-umbra-logo.png';
 import SiteNote from '../../components/SiteNote.astro';
-
-<Image src={umbraLogo} alt="Project Umbra logo: a stylized eye inside a shield" widths={[640, 960, 1536]} sizes="(max-width: 1000px) 100vw, 960px" class="lead-image" loading="eager" />
 
 <SiteNote label="Disclosure ledger" text="Vulnerabilities from this project, found, reported, and disclosed:" href="https://umbra.cooties.io" linkText="umbra.cooties.io" />
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  The Umbra mark, as the Project Umbra post's banner and share card.
+  Render with scripts/og/render-umbra-post.mjs.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Redaction; src: url('../../node_modules/@fontsource/redaction/files/redaction-latin-400-normal.woff2'); }
+  @font-face { font-family: Geist; font-weight: 100 900; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'); }
+</style>
+</head>
+<body>
+<script>
+  const W = 1672;
+
+  function canvas(width, height) {
+    const el = document.createElement('canvas');
+    el.width = width;
+    el.height = height;
+    const c = el.getContext('2d');
+    c.imageSmoothingQuality = 'high';
+    return [el, c];
+  }
+
+  /** The white mark, tinted to match the site's other banner. */
+  function tinted(mark, height) {
+    const [el, c] = canvas(Math.round((height * mark.width) / mark.height), height);
+    c.drawImage(mark, 0, 0, el.width, el.height);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = '#C0D4C8';
+    c.fillRect(0, 0, el.width, el.height);
+    return el;
+  }
+
+  async function render() {
+    const mark = new Image();
+    mark.src = 'umbra-mark.png';
+    await mark.decode();
+    await Promise.all(['400 100px Redaction', '400 40px Geist'].map((f) => document.fonts.load(f)));
+
+    const [banner, b] = canvas(W, 400);
+    const small = tinted(mark, 372);
+    b.drawImage(small, (W - small.width) / 2, 14);
+
+    const [cover, c] = canvas(W, 941);
+    c.fillStyle = '#0E1712';
+    c.fillRect(0, 0, W, 941);
+    const large = tinted(mark, 400);
+    c.drawImage(large, (W - large.width) / 2, 120);
+    c.textAlign = 'center';
+    c.fillStyle = '#E2EAE1';
+    c.letterSpacing = '-5px';
+    c.font = '400 170px Redaction';
+    c.fillText('Project Umbra', W / 2, 710);
+    c.letterSpacing = '-0.5px';
+    c.fillStyle = '#B4C4B6';
+    c.font = '400 46px Geist';
+    c.fillText('Retrospective on supply chain tooling research', W / 2, 800);
+
+    const webp = (el) => el.toDataURL('image/webp', 0.92);
+    return { banner: webp(banner), cover: webp(cover) };
+  }
+</script>
+</body>
+</html>
