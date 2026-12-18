@@ -36,6 +36,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   </div>
 
   <div class="page" id="page">
+    <svg class="ash" id="ash" aria-hidden="true"></svg>
     <section class="about" id="about">
       <Statement text="Every decision boundary hides an edge case." accent="The interesting work happens on the wrong side of it." />
       <p class="lead" data-float>
@@ -65,17 +66,11 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
       <canvas id="safety-field" aria-hidden="true"></canvas>
       <Statement id="safety-title" text="Humanity is reaching an inflection point." accent="For the first time, our greatest risk isn't a lack of intelligence—it's creating intelligence we cannot align." />
       <p class="lead" data-float>
-        Our future isn't guaranteed, but I believe we can steer it right. AI safety needs more people than ever. My part is to apply my background in security and adversarial machine learning.
+        Our future isn't guaranteed, but I believe we can steer it right. My interest lies in how these systems fail, because we still can't tell a safe model from one that nobody has broken yet.
       </p>
       <div class="prose">
         <p data-float>
-          For our TARA Program capstone, Raniera Te Moni and I ran 6,360 jailbreak attempts against two models. We looked at <a href="/blog/severity-aware-jailbreak-risk/">how harmful the successful ones were</a>, not only how many succeeded. It was awarded as a spotlight project.
-        </p>
-        <p data-float>
-          I also test <a href="/blog/anatomy/">which tactics get past a model's refusals</a>, and how one refusal shapes the rest of a conversation.
-        </p>
-        <p data-float>
-          To discuss AI safety, these projects, or a possible collaboration, reach out on <a href={GITHUB} rel="me">GitHub</a> or <a href={LINKEDIN} rel="me">LinkedIn</a>.
+          To discuss AI safety or a possible collaboration, reach out on <a href={GITHUB} rel="me">GitHub</a> or <a href={LINKEDIN} rel="me">LinkedIn</a>.
         </p>
       </div>
     </section>
@@ -84,6 +79,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
 
 <script>
   import { float, reach } from '../lib/float.ts';
+  import { Ash } from '../life/ash.ts';
   import { View } from '../life/view.ts';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -192,10 +188,18 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     label();
   });
 
+  /** An element's resting box inside `root`, wherever it has floated to. */
+  function resting(el: HTMLElement, root: HTMLElement) {
+    let [x, y] = [0, 0];
+    for (let at: HTMLElement | null = el; at && at !== root; at = at.offsetParent as HTMLElement | null) [x, y] = [x + at.offsetLeft, y + at.offsetTop];
+    return { x, y, width: el.offsetWidth, height: el.offsetHeight };
+  }
+
   // A second field swims around the AI safety section.
   const safety = $('safety');
   const sea = new View($<HTMLCanvasElement>('safety-field'));
   sea.text = boxes('#safety .line');
+  sea.open = true; // The ash behind it shows through.
   let seaSize = '';
   function fitSea() {
     const { clientWidth: w, clientHeight: h } = $('safety-field');
@@ -206,15 +210,37 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     const [up, down] = still ? [0, 0] : reach();
     const scene = safety.querySelector('.scene')!.getBoundingClientRect();
     const title = safety.querySelector<HTMLElement>('.statement')!.offsetHeight;
-    const text = [...safety.querySelectorAll('.lead, .prose')].map((el) => {
-      const { x, y, width, height } = el.getBoundingClientRect();
-      return new DOMRect(x, y - up, width, height + up + down);
+    const field = $('safety-field').getBoundingClientRect();
+    const text = [...safety.querySelectorAll<HTMLElement>('.lead, .prose')].map((el) => {
+      const { x, y, width, height } = resting(el, safety);
+      return new DOMRect(field.left + x, field.top + y - up, width, height + up + down);
     });
     sea.resize([new DOMRect(scene.x, scene.bottom - title, scene.width, title), ...text]);
   }
 
+  // Ash rests in the empty space behind the page. It stays out of text at rest, parts
+  // around text that floats over it, and moves on a generation every STRIDE of scroll.
+  const STRIDE = 80;
+  const page = $('page');
+  const ash = new Ash(document.querySelector<SVGSVGElement>('#ash')!);
+  const blocks = [...page.querySelectorAll<HTMLElement>('[data-float]')];
+  const moving = [...page.querySelectorAll<HTMLElement>('.line'), ...blocks];
+  const sweep = (everywhere = false) =>
+    ash.update(still ? 0 : Math.floor(scrollY / STRIDE), moving.map((el) => el.getBoundingClientRect()), everywhere);
+  function layAsh() {
+    ash.lay(blocks.map((el) => resting(el, page)));
+    sweep(true);
+  }
+  let settle = 0;
+  let sweeping = 0;
+  function sweepOn(now: number) {
+    sweep();
+    sweeping = now < settle ? requestAnimationFrame(sweepOn) : 0;
+  }
+
   await document.fonts.ready;
   new ResizeObserver(fitSea).observe($('safety-field'));
+  new ResizeObserver(layAsh).observe(page);
   if (!still) {
     new IntersectionObserver(([entry]) => sea.setVisible(entry!.isIntersecting)).observe(safety);
     $('safety-field').addEventListener('click', (e) => sea.release(e.clientX, e.clientY));
@@ -225,7 +251,16 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   splash.toggleAttribute('data-ready', true);
   new ResizeObserver(fit).observe(canvas);
   if (!still) {
-    float($('page'));
+    float(page);
+    // Text keeps gliding for a moment after the scroll stops, so the ash follows it.
+    addEventListener(
+      'scroll',
+      () => {
+        settle = performance.now() + 1200;
+        sweeping ||= requestAnimationFrame(sweepOn);
+      },
+      { passive: true },
+    );
     const wake = () => {
       if (Math.min(scroll, scrollY) < splash.clientHeight * END) view.setVisible(true);
     };
@@ -281,7 +316,7 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
     position: relative;
     width: fit-content;
     pointer-events: none;
-    margin: 0 var(--inset) clamp(1.75rem, 5vh, 3.25rem);
+    margin: 0 var(--inset) clamp(3.5rem, 13vh, 8rem);
     /* Keeps the name readable when it passes over a creature. */
     text-shadow: 0 1px 10px var(--bg), 0 0 3px var(--bg);
   }
@@ -322,7 +357,11 @@ const posts = await Promise.all(SELECTED.map((slug) => getEntry('blog', slug)));
   .tag b { font-weight: 400; }
   .tag small { display: block; color: var(--ink-3); font-size: 0.875rem; }
 
-  .page { --pad: clamp(4rem, 2.5rem + 5vw, 7rem); }
+  .page { --pad: clamp(4rem, 2.5rem + 5vw, 7rem); position: relative; isolation: isolate; }
+
+  /* Resting Game of Life patterns, behind the text. src/life/ash.ts draws them. */
+  .ash { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; shape-rendering: crispEdges; }
+  .ash :global(rect) { transition: opacity 0.35s var(--ease-out); }
   .page > section { padding: var(--pad) var(--inset) 0; }
 
   /* Each statement hovers --pin from the top of the screen for --hold of scrolling. */

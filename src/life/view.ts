@@ -70,6 +70,8 @@ export class View {
   energy = 0;
   /** Returns boxes of text in front of the canvas, in viewport pixels. The field parts around them. */
   text?: () => readonly DOMRect[];
+  /** Leaves the ground clear, so whatever is behind the canvas shows between the creatures. */
+  open = false;
 
   /** `near` is an optional second canvas for a large, out-of-focus creature. */
   constructor(canvas: HTMLCanvasElement, near?: HTMLCanvasElement) {
@@ -226,6 +228,7 @@ export class View {
     const { heat, shade } = field;
     const wide = field.world.cols;
     const embers: number[] = [];
+    const ground = this.open ? 0 : VOID;
     const out = new Uint32Array(this.image.data.buffer);
     const pale = new Uint32Array(this.light.data.buffer).fill(0);
     let k = 0;
@@ -247,13 +250,13 @@ export class View {
           }
           // Characters scatter ahead of the first green cells.
           if (h <= EMBER && v > 0.17 && threshold(x + 3, y + 5) < 0.4) {
-            out[k] = VOID;
+            out[k] = ground;
             embers.push(x, y, (v - 0.17) * 0.9, 3);
             continue;
           }
         }
         if (h < EMBER) {
-          out[k] = VOID;
+          out[k] = ground;
           if (h > 0.012) embers.push(x, y, h, shade[i]!);
         } else {
           out[k] = this.table[rowOf(shade[i]!, x, y) + ((h * 255) | 0)]!;

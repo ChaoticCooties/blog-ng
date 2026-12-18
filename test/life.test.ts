@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ASH, phases, scatter } from '../src/life/ash.ts';
 import { CREATURES, parseRle, stepCells, type Cell } from '../src/life/creatures.ts';
 import { Field, MARGIN } from '../src/life/field.ts';
 import { Melt } from '../src/life/melt.ts';
@@ -50,4 +51,27 @@ test('The gradient starts black, ends clear, and dissolves the whole field by th
   for (let y = 80; y < 112; y++) assert.ok(row(y).every((v) => v === 1), `row ${y} is clear`);
   melt.fill(-60, 60);
   assert.ok(melt.level.every((v) => v === 1), 'nothing is left');
+});
+
+for (const relic of ASH) {
+  test(`${relic.name} repeats every ${relic.period} generations`, () => {
+    const cycle = phases(relic);
+    assert.equal(key(stepCells(cycle.at(-1)!)), key(cycle[0]!));
+    // No shorter cycle hides inside the listed one.
+    assert.equal(new Set(cycle.map(key)).size, relic.period);
+  });
+}
+
+test('Ash stays inside the grid, clear of text and of itself', () => {
+  const text = [{ x0: 10, y0: 20, x1: 90, y1: 40 }, { x0: 0, y0: 70, x1: 60, y1: 75 }];
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const laid = scatter(120, 100, text, random);
+  assert.ok(laid.length > 10);
+  const boxes = laid.map(({ shape, x, y }) => ({ x0: x, y0: y, x1: x + shape.w - 1, y1: y + shape.h - 1 }));
+  boxes.forEach((b, i) => {
+    assert.ok(b.x0 >= 1 && b.y0 >= 1 && b.x1 <= 118 && b.y1 <= 98);
+    for (const t of text) assert.ok(b.x1 < t.x0 || b.x0 > t.x1 || b.y1 < t.y0 || b.y0 > t.y1);
+    for (const o of boxes.slice(i + 1)) assert.ok(b.x1 < o.x0 || b.x0 > o.x1 || b.y1 < o.y0 || b.y0 > o.y1);
+  });
 });
